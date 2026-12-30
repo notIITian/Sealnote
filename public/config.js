@@ -18,7 +18,7 @@ export const APP_CONFIG = {
     storageBucket: "sealnote-b4814.firebasestorage.app",
     messagingSenderId: "403320651623",
     appId: "1:403320651623:web:f77f7761b869d23c2fb9c2"
-  },,
+  },
 
   // 2) Cloudinary Dashboard -> Settings -> Upload -> Upload Presets (Signing Mode: Unsigned)
   cloudinary: {
