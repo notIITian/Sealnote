@@ -22,8 +22,8 @@ export const APP_CONFIG = {
 
   // 2) Cloudinary Dashboard -> Settings -> Upload -> Upload Presets (Signing Mode: Unsigned)
   cloudinary: {
-    cloudName: "YOUR_CLOUDINARY_CLOUD_NAME",
-    uploadPreset: "YOUR_UNSIGNED_PRESET_NAME",
+    cloudName: "dyaqnplx",
+    uploadPreset: "sealnote_unsigned",
     folder: "sealnote"
   },
 
