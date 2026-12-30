@@ -1,1 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
 
+    // Private greeting cards keyed by SHA-256 hex hash of the 12-digit code
+    match /cards/{codeHash} {
+      // Never allow browsing or listing cards
+      allow list: if false;
+
+      // Allow single read ONLY if valid hash, unrevoked, unexpired, and views left
+      allow get: if codeHash.matches('^[a-f0-9]{64}$')
+                 && resource.data.revoked == false
+                 && request.time < resource.data.expiresAt
+                 && resource.data.viewsUsed < resource.data.maxViews;
+
+      // Strict schema validation on creation
+      allow create: if codeHash.matches('^[a-f0-9]{64}$')
+                    && request.resource.data.keys().hasOnly([
+                         'schemaVersion', 'ciphertext', 'iv', 'salt',
+                         'ownerTokenHash', 'maxViews', 'viewsUsed',
+                         'revoked', 'hasMedia', 'createdAt', 'expiresAt'
+                       ])
+                    && request.resource.data.schemaVersion == 1
+                    && request.resource.data.ciphertext is string
+                    && request.resource.data.ciphertext.size() > 16
+                    && request.resource.data.ciphertext.size() < 200000
+                    && request.resource.data.iv is string
+                    && request.resource.data.iv.size() > 8
+                    && request.resource.data.iv.size() < 64
+                    && request.resource.data.salt is string
+                    && request.resource.data.salt.size() > 8
+                    && request.resource.data.salt.size() < 64
+                    && request.resource.data.ownerTokenHash is string
+                    && request.resource.data.ownerTokenHash.matches('^[A-Za-z0-9+/=]{43,44}$')
+                    && request.resource.data.maxViews is int
+                    && request.resource.data.maxViews >= 1
+                    && request.resource.data.maxViews <= 100
+                    && request.resource.data.viewsUsed == 0
+                    && request.resource.data.revoked == false
+                    && request.resource.data.hasMedia is bool
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.expiresAt is timestamp
+                    && request.resource.data.expiresAt > request.time
+                    && request.resource.data.expiresAt <= request.time + duration.value(91, 'd');
+
+      // Only two valid updates:
+      // 1) Atomic +1 open counter while card is still valid
+      // 2) Permanent sender revoke + payload wipe verified by SHA-256 Base64 token hash
+      allow update: if codeHash.matches('^[a-f0-9]{64}$')
+                    && (
+                      (
+                        resource.data.revoked == false
+                        && request.time < resource.data.expiresAt
+                        && resource.data.viewsUsed < resource.data.maxViews
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewsUsed'])
+                        && request.resource.data.viewsUsed is int
+                        && request.resource.data.viewsUsed == resource.data.viewsUsed + 1
+                      )
+                      ||
+                      (
+                        resource.data.revoked == false
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revoked', 'revokeProof', 'ciphertext', 'iv', 'salt'])
+                        && request.resource.data.revoked == true
+                        && request.resource.data.ciphertext == ''
+                        && request.resource.data.iv == ''
+                        && request.resource.data.salt == ''
+                        && request.resource.data.revokeProof is string
+                        && request.resource.data.revokeProof.size() >= 32
+                        && hashing.sha256(request.resource.data.revokeProof.toUtf8()).toBase64() == resource.data.ownerTokenHash
+                      )
+                    );
+
+      allow delete: if false;
+    }
+
+    // Write-only abuse reports
+    match /reports/{reportId} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['codeHash', 'reason', 'createdAt'])
+                    && request.resource.data.codeHash is string
+                    && request.resource.data.codeHash.size() <= 64
+                    && request.resource.data.reason is string
+                    && request.resource.data.reason.size() > 0
+                    && request.resource.data.reason.size() <= 300
+                    && request.resource.data.createdAt == request.time;
+    }
+  }
+}
