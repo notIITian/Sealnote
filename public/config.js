@@ -10,15 +10,15 @@
 export const APP_CONFIG = {
   appName: "SealNote",
 
-  // 1) Firebase Console -> Project Settings -> Your Apps -> Web App
+// 1) Firebase Console -> Project Settings -> Your Apps -> Web App
   firebase: {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_FIREBASE_APP_ID"
-  },
+    apiKey: "AIzaSyBWhtaKsHLYGr6HvNMA0LpdEr47kL25xEY",
+    authDomain: "sealnote-b4814.firebaseapp.com",
+    projectId: "sealnote-b4814",
+    storageBucket: "sealnote-b4814.firebasestorage.app",
+    messagingSenderId: "403320651623",
+    appId: "1:403320651623:web:f77f7761b869d23c2fb9c2"
+  },,
 
   // 2) Cloudinary Dashboard -> Settings -> Upload -> Upload Presets (Signing Mode: Unsigned)
   cloudinary: {
