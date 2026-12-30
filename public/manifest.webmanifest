@@ -1,1 +1,9 @@
-
+{
+  "name": "SealNote — Private Greeting Cards",
+  "short_name": "SealNote",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#8B2E2E",
+  "description": "Link-only digital greeting cards with 12-digit code protection."
+}
