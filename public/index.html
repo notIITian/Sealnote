@@ -59,18 +59,71 @@
                 <div class="env-face-front">
                   <div class="env-lining"></div>
 
+                  <!-- 100% opaque rounded-corner pocket SVG -->
                   <div class="env-pocket" aria-hidden="true">
-                    <div class="env-fold-left"></div>
-                    <div class="env-fold-right"></div>
-                    <div class="env-fold-bottom"></div>
+                    <svg class="env-pocket-svg" viewBox="0 0 400 260" preserveAspectRatio="none">
+                      <defs>
+                        <clipPath id="homePocketClip">
+                          <rect x="0" y="0" width="400" height="260" rx="20" ry="20" />
+                        </clipPath>
+                        <linearGradient id="homePocketSideL" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#351b62" />
+                          <stop offset="100%" stop-color="#190d32" />
+                        </linearGradient>
+                        <linearGradient id="homePocketSideR" x1="1" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#31195a" />
+                          <stop offset="100%" stop-color="#170c2e" />
+                        </linearGradient>
+                        <linearGradient id="homePocketBot" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#48257d" />
+                          <stop offset="100%" stop-color="#1e0f3a" />
+                        </linearGradient>
+                      </defs>
+                      <g clip-path="url(#homePocketClip)">
+                        <polygon points="0,0 208,142 0,260" fill="url(#homePocketSideL)" />
+                        <polygon points="400,0 192,142 400,260" fill="url(#homePocketSideR)" />
+                        <polygon points="0,260 200,118 400,260" fill="url(#homePocketBot)" />
+                        <path d="M 0,260 L 200,118 L 400,260" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                        <path d="M 0,0 L 200,136 L 400,0" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" vector-effect="non-scaling-stroke" />
+                      </g>
+                      <rect x="0.75" y="0.75" width="398.5" height="258.5" rx="20" ry="20" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                    </svg>
                     <div class="env-pocket-sheen" id="home-env-sheen"></div>
                   </div>
 
+                  <!-- 100% opaque rounded-corner hinged top flap SVG -->
                   <div class="env-flap-hinge" aria-hidden="true">
-                    <div class="env-flap-outer"></div>
-                    <div class="env-flap-inner"></div>
+                    <div class="env-flap-outer">
+                      <svg class="env-flap-svg" viewBox="0 0 400 151" preserveAspectRatio="none">
+                        <defs>
+                          <linearGradient id="homeFlapOuterGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#5d309e" />
+                            <stop offset="100%" stop-color="#28124b" />
+                          </linearGradient>
+                          <radialGradient id="homeFlapSpec" cx="50%" cy="22%" r="60%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2" />
+                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                          </radialGradient>
+                        </defs>
+                        <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#homeFlapOuterGrad)" />
+                        <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#homeFlapSpec)" />
+                        <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                      </svg>
+                    </div>
+                    <div class="env-flap-inner">
+                      <svg class="env-flap-svg" viewBox="0 0 400 151" preserveAspectRatio="none">
+                        <defs>
+                          <linearGradient id="homeFlapInnerGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#8b2d6f" />
+                            <stop offset="100%" stop-color="#351660" />
+                          </linearGradient>
+                        </defs>
+                        <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#homeFlapInnerGrad)" />
+                      </svg>
+                    </div>
                   </div>
 
+                  <!-- Padlock wax seal (opens 12-digit code screen instead of unsealing on home) -->
                   <button type="button" class="env-wax-seal" id="home-env-seal" aria-label="Locked — enter 12-digit code to open">
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-2a2 2 0 1 1 4 0v2h-4V7Zm3 8.73V17a1 1 0 1 1-2 0v-1.27a1.5 1.5 0 1 1 2 0Z" />
@@ -301,7 +354,7 @@
             <a id="btn-whatsapp-share" class="btn-whatsapp" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
           </div>
 
-          <!-- White container preserved so mobile cameras can reliably scan the QR code -->
+          <!-- High-contrast white container so phone cameras reliably scan the QR code -->
           <div id="qr-container" class="qr-box"></div>
 
           <div class="manage-warning">
@@ -343,7 +396,7 @@
 
       <!-- ============ VIEW: REVEAL & OPENED CARD ============ -->
       <section id="view-reveal" class="view hidden">
-        <!-- Interactive gesture/click stage -->
+        <!-- Interactive click/tap reveal stage (only reached after valid 12-digit code verification) -->
         <div id="reveal-stage" class="reveal-stage">
           <!-- Front-facing 3D click-to-open envelope (NO swipe process) -->
           <div id="envelope-widget" class="envelope-stage hidden">
@@ -371,17 +424,39 @@
                       <button type="button" class="env-mini-cta" id="rev-env-cta">Open Full Card &rarr;</button>
                     </div>
 
+                    <!-- 100% opaque rounded-corner pocket SVG -->
                     <div class="env-pocket" aria-hidden="true">
-                      <div class="env-fold-left"></div>
-                      <div class="env-fold-right"></div>
-                      <div class="env-fold-bottom"></div>
-                      <svg class="env-pocket-creases" viewBox="0 0 400 260" preserveAspectRatio="none">
-                        <path d="M 0,260 L 200,115 L 400,260" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
-                        <path d="M 0,0 L 200,136 L 400,0" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" vector-effect="non-scaling-stroke" />
+                      <svg class="env-pocket-svg" viewBox="0 0 400 260" preserveAspectRatio="none">
+                        <defs>
+                          <clipPath id="revPocketClip">
+                            <rect x="0" y="0" width="400" height="260" rx="20" ry="20" />
+                          </clipPath>
+                          <linearGradient id="revPocketSideL" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#351b62" />
+                            <stop offset="100%" stop-color="#190d32" />
+                          </linearGradient>
+                          <linearGradient id="revPocketSideR" x1="1" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#31195a" />
+                            <stop offset="100%" stop-color="#170c2e" />
+                          </linearGradient>
+                          <linearGradient id="revPocketBot" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#48257d" />
+                            <stop offset="100%" stop-color="#1e0f3a" />
+                          </linearGradient>
+                        </defs>
+                        <g clip-path="url(#revPocketClip)">
+                          <polygon points="0,0 208,142 0,260" fill="url(#revPocketSideL)" />
+                          <polygon points="400,0 192,142 400,260" fill="url(#revPocketSideR)" />
+                          <polygon points="0,260 200,118 400,260" fill="url(#revPocketBot)" />
+                          <path d="M 0,260 L 200,118 L 400,260" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                          <path d="M 0,0 L 200,136 L 400,0" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        </g>
+                        <rect x="0.75" y="0.75" width="398.5" height="258.5" rx="20" ry="20" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
                       </svg>
                       <div class="env-pocket-sheen" id="rev-env-sheen"></div>
                     </div>
 
+                    <!-- 100% opaque rounded-corner hinged top flap SVG -->
                     <div class="env-flap-hinge" aria-hidden="true">
                       <div class="env-flap-outer">
                         <svg class="env-flap-svg" viewBox="0 0 400 151" preserveAspectRatio="none">
@@ -391,8 +466,148 @@
                               <stop offset="100%" stop-color="#28124b" />
                             </linearGradient>
                             <radialGradient id="revFlapSpec" cx="50%" cy="22%" r="60%">
-                              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18" />
+                              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2" />
                               <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
                             </radialGradient>
                           </defs>
-                          <path d="M 0,21 Q 0,0 21,0 L 379,0 Q 400,0 400,21 L 210,145 Q 200,151 190,145 Z" fill="url(#revFlap
+                          <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#revFlapOuterGrad)" />
+                          <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#revFlapSpec)" />
+                          <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                        </svg>
+                      </div>
+                      <div class="env-flap-inner">
+                        <svg class="env-flap-svg" viewBox="0 0 400 151" preserveAspectRatio="none">
+                          <defs>
+                            <linearGradient id="revFlapInnerGrad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stop-color="#8b2d6f" />
+                              <stop offset="100%" stop-color="#351660" />
+                            </linearGradient>
+                          </defs>
+                          <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#revFlapInnerGrad)" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    <button type="button" class="env-wax-seal" id="rev-env-seal" aria-label="Tap wax seal to unseal card">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="env-face-back" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <div class="env-actions-row">
+                <button type="button" class="env-chip-btn is-primary" id="rev-env-unseal-btn">Tap Seal to Unseal</button>
+                <button type="button" class="env-chip-btn is-hidden" id="rev-env-read-btn">Read Full Card</button>
+                <button type="button" class="env-chip-btn" id="rev-env-spin-btn" aria-pressed="true">3D Motion: On</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="scratch-widget" class="scratch-stage hidden">
+            <div class="scratch-frame">
+              <div class="scratch-under">Tap to view your card!</div>
+              <canvas id="scratch-canvas"></canvas>
+            </div>
+            <p class="muted-sm">Rub across the gold foil to reveal</p>
+          </div>
+
+          <div id="ribbon-widget" class="ribbon-stage hidden">
+            <div class="gift-box">
+              <div class="ribbon-v"></div>
+              <div class="ribbon-h"></div>
+              <div class="ribbon-bow">🎀</div>
+            </div>
+            <label class="ribbon-slider-wrap">
+              <span>Slide right to untie ribbon →</span>
+              <input id="in-ribbon-slider" type="range" min="0" max="100" value="0" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Revealed greeting card -->
+        <div id="revealed-wrap" class="hidden">
+          <div class="meta-pills">
+            <span id="meta-views" class="pill"></span>
+            <span id="meta-expiry" class="pill"></span>
+          </div>
+
+          <article id="final-card" class="greeting-surface"></article>
+
+          <div class="reveal-tools">
+            <button id="btn-burst-hearts" class="btn-secondary" type="button">✨ Celebrate</button>
+            <button id="btn-report-card" class="btn-ghost-sm" type="button">Report card</button>
+          </div>
+          <p class="muted-sm center-text">Tap anywhere on the card for sparkles (or gently shake your phone!)</p>
+        </div>
+      </section>
+
+      <!-- ============ VIEW: SENDER MANAGE / REVOKE ============ -->
+      <section id="view-manage" class="view hidden">
+        <div class="card-panel center">
+          <div class="wax-badge">🗑</div>
+          <h2>Manage your card</h2>
+          <p class="muted-sm">
+            Revoking this card immediately blocks future opens and permanently clears its encrypted message from Firestore.
+          </p>
+          <div class="code-box">
+            <span class="muted-sm">Card Code</span>
+            <div id="manage-code-display" class="code-mono"></div>
+          </div>
+          <p id="manage-status" class="muted-sm hidden"></p>
+          <button id="btn-confirm-revoke" class="btn-danger full" type="button">Revoke &amp; Erase Card Now</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Live Cosmic Nebula Mood & Motion Controls -->
+    <nav class="controls-dock" aria-label="Cosmic background controls">
+      <button type="button" class="mood-btn is-active" data-mood="rose">
+        <span class="mood-swatch" style="background: linear-gradient(135deg, #e04098, #8b3dff);"></span>
+        Deep Rose
+      </button>
+      <button type="button" class="mood-btn" data-mood="violet">
+        <span class="mood-swatch" style="background: linear-gradient(135deg, #a855f7, #6366f1);"></span>
+        Cosmic Violet
+      </button>
+      <button type="button" class="mood-btn" data-mood="cyan">
+        <span class="mood-swatch" style="background: linear-gradient(135deg, #22d3ee, #34d399);"></span>
+        Aurora Cyan
+      </button>
+      <button type="button" class="motion-btn" id="motion-toggle-btn" aria-pressed="false">
+        Motion: On
+      </button>
+    </nav>
+
+    <footer class="footer">
+      <p>SealNote · Link-only &amp; private · Hosted on Firebase Spark &amp; Cloudinary Free</p>
+    </footer>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Report Modal -->
+  <div id="report-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="report-title">
+    <div class="modal-card">
+      <h3 id="report-title">Report inappropriate content</h3>
+      <p class="muted-sm">Reports are private and help keep the platform safe.</p>
+      <select id="in-report-reason">
+        <option value="Harassment or abuse">Harassment or abuse</option>
+        <option value="Spam or scam">Spam or scam</option>
+        <option value="Illegal or harmful content">Illegal or harmful content</option>
+        <option value="Other">Other</option>
+      </select>
+      <div class="modal-actions">
+        <button id="btn-report-cancel" class="btn-ghost-sm" type="button">Cancel</button>
+        <button id="btn-report-send" class="btn-danger" type="button">Submit Report</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
