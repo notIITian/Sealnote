@@ -270,8 +270,6 @@ function init() {
     });
   }
 
-  // Front-facing 3D cosmic envelope on Home hero (click/tap only, zero swipe)
-  homeEnv = create3DEnvelope({
   // Locked front-facing 3D cosmic envelope on Home hero (cannot be unsealed without a valid code)
   homeEnv = create3DEnvelope({
     objectEl: $("home-env-obj"),
@@ -793,7 +791,7 @@ function startRevealStage(res) {
       }
     };
   } else {
-    // Front-facing 3D cosmic envelope: click/tap wax seal -> card slides out in front -> Open Full Card
+    // Post-unlock front-facing 3D cosmic envelope: click/tap wax seal -> card slides out in front -> Open Full Card
     $("envelope-widget").classList.remove("hidden");
     $("rev-env-eyebrow").textContent = res.payload.to ? `For ${res.payload.to}` : "Encrypted · For You";
     $("rev-env-title").textContent = res.payload.heading || "Your Private Card";
@@ -808,6 +806,7 @@ function startRevealStage(res) {
       sheenEl: $("rev-env-sheen"),
       unsealBtn: $("rev-env-unseal-btn"),
       readBtn: $("rev-env-read-btn"),
+      spinBtn: $("rev-env-spin-btn"),
       cosmos,
       onCtaClick: completeReveal,
       initialAutoSpin: true
