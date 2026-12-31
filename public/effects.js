@@ -190,7 +190,7 @@ export function createCosmosEngine(canvas) {
     });
   }
 
-  let nextMeteorTime = performance.now() + 2800;
+  let nextMeteorTime = performance.now() + 3400;
   let lastFrameTime = performance.now();
   let rafId = null;
 
@@ -320,7 +320,7 @@ export function createCosmosEngine(canvas) {
     // Occasional shooting stars
     if (!reducedMotion && now >= nextMeteorTime) {
       spawnShootingStar();
-      nextMeteorTime = now + 3400 + Math.random() * 3800;
+      nextMeteorTime = now + 4200 + Math.random() * 4400;
     }
 
     for (let i = shootingStars.length - 1; i >= 0; i--) {
@@ -428,19 +428,20 @@ export function createCosmosEngine(canvas) {
 
 /**
  * Reusable front-facing 3D cosmic envelope (bounded sway, zero backside flip, click/tap only).
+ * Supports locked mode on Home (padlock click opens 12-digit code entry) and open mode post-unlock.
  */
 export function create3DEnvelope({
   objectEl,
   zoneEl,
   sealEl,
-  innerCardEl,
-  ctaEl,
-  sheenEl,
-  unsealBtn,
-  readBtn,
-  spinBtn,
-  cosmos,
-  onCtaClick,
+  innerCardEl = null,
+  ctaEl = null,
+  sheenEl = null,
+  unsealBtn = null,
+  readBtn = null,
+  spinBtn = null,
+  cosmos = null,
+  onCtaClick = null,
   locked = false,
   onLockedClick = null,
   initialAutoSpin = true
@@ -549,7 +550,7 @@ export function create3DEnvelope({
       const pointer = cosmos ? cosmos.getPointer() : { x: 0, y: 0, active: false };
 
       if (reduced) {
-        const restBob = isOpen ? 46 : 0;
+        const restBob = isOpen ? 26 : 0;
         objectEl.style.transform = `translate3d(0px, ${restBob}px, 0px) rotateX(6deg) rotateY(0deg)`;
       } else {
         const shouldSway = autoSpin && !hovering && !isOpen && !isClosing;
@@ -561,15 +562,15 @@ export function create3DEnvelope({
           swayPhase += dt * 0.9;
           targetRy = Math.sin(swayPhase) * 26;
           targetRx = 11 + Math.cos(swayPhase * 0.72) * 5.5;
-          targetBob = Math.sin(swayPhase * 1.35) * 7;
+          targetBob = Math.sin(swayPhase * 1.35) * 6;
         } else if (isOpen) {
           targetRy = pointer.active ? pointer.x * 10 : Math.sin(now * 0.00085) * 3.5;
           targetRx = 6 + (pointer.active ? -pointer.y * 6 : Math.cos(now * 0.0007) * 2);
-          targetBob = 54 + Math.sin(now * 0.0012) * 3;
+          targetBob = 26 + Math.sin(now * 0.0012) * 3;
         } else if (isClosing) {
           targetRy = 0;
           targetRx = 8;
-          targetBob = 14;
+          targetBob = 10;
         } else {
           targetRy = pointer.active ? pointer.x * 26 : 0;
           targetRx = 9 + (pointer.active ? -pointer.y * 13 : 0);
@@ -627,19 +628,6 @@ export function create3DEnvelope({
   const onRead = () => {
     if (!locked && typeof onCtaClick === "function") onCtaClick();
   };
-  const onCardKey = (e) => {
-    if (!isOpen) return;
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof onCtaClick === "function") onCtaClick();
-    }
-  };
-  const onCta = (e) => {
-    e.stopPropagation();
-    if (typeof onCtaClick === "function") onCtaClick();
-  };
-  const onRead = () => { if (typeof onCtaClick === "function") onCtaClick(); };
   const onSpinToggle = () => {
     autoSpin = !autoSpin;
     if (autoSpin && isOpen) reseal();
