@@ -1,61 +1,197 @@
 /**
- * Interactive cosmic nebula background, front-facing 3D envelope controller,
- * particle bursts, scratch-off foil, spring-lerped card parallax & shake detector.
+ * Interactive real-paper stationery background canvas engine, front-facing 3D envelope
+ * controller, particle bursts, scratch-off foil, spring-lerped card parallax & shake detector.
  */
 
 const MOODS = {
   rose: {
-    bgTop: "#190935",
-    bgMid: "#0d061f",
-    bgVoid: "#05020b",
-    accent: "#e04098",
-    accentSecondary: "#8b3dff",
-    accentTertiary: "#38bdf8",
-    accentDark: "#c0267d",
-    shadowGlow: "0 0 42px rgba(224, 64, 152, 0.34), 0 0 90px rgba(139, 61, 255, 0.2)",
+    label: "Cotton Cream",
+    paperBase: "#f6f0e4",
+    paperLight: "#fcf9f2",
+    paperShade: "#e8ddcb",
+    deskOuter: "#ddd2c0",
+    deskEdge: "#cbbda6",
+    fiberLight: "rgba(255, 253, 248, 0.52)",
+    fiberDark: "rgba(138, 114, 88, 0.16)",
+    fleckColor: "rgba(116, 90, 62, 0.24)",
+    bgTop: "#f9f5ec",
+    bgMid: "#f3ece0",
+    bgVoid: "#ddd2c0",
+    ink: "#261d18",
+    textSecondary: "#54463d",
+    muted: "#7b6b5f",
+    surface: "rgba(255, 252, 246, 0.72)",
+    surfaceStrong: "rgba(255, 252, 246, 0.88)",
+    border: "rgba(64, 46, 32, 0.15)",
+    borderStrong: "rgba(64, 46, 32, 0.28)",
+    accent: "#9e2a3b",
+    accentSecondary: "#b86b52",
+    accentTertiary: "#c99a4e",
+    accentDark: "#7a1d2b",
+    shadowGlow: "0 18px 42px rgba(72, 52, 34, 0.14), 0 4px 12px rgba(72, 52, 34, 0.08)",
+    envLiningA: "#7b2636",
+    envLiningB: "#43121c",
+    envSideL1: "#e5d5bc",
+    envSideL2: "#cbb494",
+    envSideR1: "#e1d0b5",
+    envSideR2: "#c6ae8d",
+    envBot1: "#eadbc4",
+    envBot2: "#d2bc9c",
+    envFlap1: "#f0e3cf",
+    envFlap2: "#d6c1a2",
+    envFlapIn1: "#8f3142",
+    envFlapIn2: "#4d1722",
+    envCore: "#bda686",
     clouds: [
-      [224, 64, 152],
-      [139, 61, 255],
-      [56, 189, 248],
-      [190, 48, 128]
+      [158, 42, 59],
+      [184, 107, 82],
+      [201, 154, 78],
+      [122, 29, 43]
     ]
   },
   violet: {
-    bgTop: "#16083b",
-    bgMid: "#0a0422",
-    bgVoid: "#04010d",
-    accent: "#a855f7",
-    accentSecondary: "#6366f1",
-    accentTertiary: "#22d3ee",
-    accentDark: "#9333ea",
-    shadowGlow: "0 0 42px rgba(168, 85, 247, 0.36), 0 0 90px rgba(99, 102, 241, 0.24)",
+    label: "Aged Parchment",
+    paperBase: "#ecdec3",
+    paperLight: "#f5ebd5",
+    paperShade: "#dbc7a4",
+    deskOuter: "#cbbba0",
+    deskEdge: "#b8a484",
+    fiberLight: "rgba(255, 248, 232, 0.44)",
+    fiberDark: "rgba(120, 88, 52, 0.2)",
+    fleckColor: "rgba(96, 68, 38, 0.3)",
+    bgTop: "#f1e5cd",
+    bgMid: "#e8d8ba",
+    bgVoid: "#cbbba0",
+    ink: "#2a1e13",
+    textSecondary: "#574432",
+    muted: "#7d6852",
+    surface: "rgba(250, 242, 226, 0.72)",
+    surfaceStrong: "rgba(250, 242, 226, 0.88)",
+    border: "rgba(74, 52, 30, 0.17)",
+    borderStrong: "rgba(74, 52, 30, 0.3)",
+    accent: "#7a334a",
+    accentSecondary: "#9b6e3f",
+    accentTertiary: "#b88940",
+    accentDark: "#5c2236",
+    shadowGlow: "0 18px 42px rgba(68, 46, 24, 0.16), 0 4px 12px rgba(68, 46, 24, 0.1)",
+    envLiningA: "#6b2e43",
+    envLiningB: "#3a1622",
+    envSideL1: "#d8c2a0",
+    envSideL2: "#bba079",
+    envSideR1: "#d3bc98",
+    envSideR2: "#b69b74",
+    envBot1: "#dec9a8",
+    envBot2: "#c2a880",
+    envFlap1: "#e6d3b5",
+    envFlap2: "#c8ae86",
+    envFlapIn1: "#7f3850",
+    envFlapIn2: "#441a28",
+    envCore: "#aa8f68",
     clouds: [
-      [168, 85, 247],
-      [99, 102, 241],
-      [34, 211, 238],
-      [126, 34, 206]
+      [122, 51, 74],
+      [155, 110, 63],
+      [184, 137, 64],
+      [92, 34, 54]
     ]
   },
   cyan: {
-    bgTop: "#062338",
-    bgMid: "#041424",
-    bgVoid: "#020812",
-    accent: "#22d3ee",
-    accentSecondary: "#3b82f6",
-    accentTertiary: "#34d399",
-    accentDark: "#06b6d4",
-    shadowGlow: "0 0 42px rgba(34, 211, 238, 0.32), 0 0 90px rgba(59, 130, 246, 0.2)",
+    label: "Mist Linen",
+    paperBase: "#edf1f3",
+    paperLight: "#f7f9fa",
+    paperShade: "#dde4e8",
+    deskOuter: "#ced6dc",
+    deskEdge: "#b8c3cb",
+    fiberLight: "rgba(255, 255, 255, 0.6)",
+    fiberDark: "rgba(86, 106, 122, 0.14)",
+    fleckColor: "rgba(72, 92, 108, 0.22)",
+    bgTop: "#f3f6f8",
+    bgMid: "#e9eff2",
+    bgVoid: "#ced6dc",
+    ink: "#1c2630",
+    textSecondary: "#455463",
+    muted: "#6b7a88",
+    surface: "rgba(250, 252, 253, 0.76)",
+    surfaceStrong: "rgba(250, 252, 253, 0.9)",
+    border: "rgba(38, 56, 72, 0.14)",
+    borderStrong: "rgba(38, 56, 72, 0.26)",
+    accent: "#2b5e6f",
+    accentSecondary: "#4e7f8e",
+    accentTertiary: "#9c8256",
+    accentDark: "#1d4552",
+    shadowGlow: "0 18px 42px rgba(28, 44, 58, 0.12), 0 4px 12px rgba(28, 44, 58, 0.07)",
+    envLiningA: "#2b5362",
+    envLiningB: "#172f38",
+    envSideL1: "#d5dfe4",
+    envSideL2: "#b7c6ce",
+    envSideR1: "#d0dbe0",
+    envSideR2: "#b2c2ca",
+    envBot1: "#dce4e8",
+    envBot2: "#bfcdd4",
+    envFlap1: "#e4ebee",
+    envFlap2: "#c4d2d9",
+    envFlapIn1: "#336273",
+    envFlapIn2: "#1a3540",
+    envCore: "#a5b6bf",
     clouds: [
-      [34, 211, 238],
-      [59, 130, 246],
-      [52, 211, 153],
-      [14, 165, 233]
+      [43, 94, 111],
+      [78, 127, 142],
+      [156, 130, 86],
+      [29, 69, 82]
     ]
   }
 };
 
 /**
- * GPU-friendly 60fps cosmic galaxy nebula starfield canvas engine.
+ * Deterministic PRNG so paper fibers & flecks stay anchored across resizes.
+ */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Builds a seamless 256×256 fine paper tooth / micro-grain tile.
+ */
+function createGrainTile() {
+  const tile = document.createElement("canvas");
+  tile.width = 256;
+  tile.height = 256;
+  const gctx = tile.getContext("2d");
+  if (!gctx) return tile;
+
+  const img = gctx.createImageData(256, 256);
+  const data = img.data;
+  const rng = mulberry32(20261231);
+
+  for (let i = 0; i < data.length; i += 4) {
+    const n = rng();
+    if (n > 0.52) {
+      // Bright microscopic paper crest
+      data[i] = 255;
+      data[i + 1] = 252;
+      data[i + 2] = 244;
+      data[i + 3] = Math.floor((n - 0.52) * 58);
+    } else {
+      // Subtle warm fiber valley
+      data[i] = 92;
+      data[i + 1] = 74;
+      data[i + 2] = 56;
+      data[i + 3] = Math.floor((0.52 - n) * 34);
+    }
+  }
+  gctx.putImageData(img, 0, 0);
+  return tile;
+}
+
+/**
+ * GPU-friendly 60fps realistic handmade cotton paper sheet canvas engine.
+ * Keeps the createCosmosEngine export name so public/app.js stays untouched.
  */
 export function createCosmosEngine(canvas) {
   const ctx = canvas ? canvas.getContext("2d") : null;
@@ -72,55 +208,285 @@ export function createCosmosEngine(canvas) {
     if (saved && MOODS[saved]) activeMoodKey = saved;
   } catch { /* ignore storage restrictions */ }
 
-  const currentCloudColors = MOODS[activeMoodKey].clouds.map((rgb) => rgb.slice());
   const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, active: false };
   let viewW = window.innerWidth;
   let viewH = window.innerHeight;
-  let warpBoost = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  const STAR_COUNT = 210;
-  const stars = [];
-  const shootingStars = [];
+  // Offscreen cached paper sheet buffer (rebuilt only on resize or stock change)
+  const grainTile = createGrainTile();
+  const paperBuffer = document.createElement("canvas");
+  const pctx = paperBuffer.getContext("2d");
   const burstParticles = [];
-  const nebulaBlobs = [
-    { bx: 0.22, by: 0.28, radiusFactor: 0.42, colorIdx: 0, speed: 0.00018, drift: 0.06, phase: 0.2, alpha: 0.24 },
-    { bx: 0.78, by: 0.34, radiusFactor: 0.46, colorIdx: 1, speed: 0.00014, drift: 0.07, phase: 1.7, alpha: 0.22 },
-    { bx: 0.52, by: 0.72, radiusFactor: 0.48, colorIdx: 2, speed: 0.00016, drift: 0.05, phase: 3.1, alpha: 0.16 },
-    { bx: 0.36, by: 0.56, radiusFactor: 0.34, colorIdx: 3, speed: 0.00022, drift: 0.08, phase: 4.5, alpha: 0.2 },
-    { bx: 0.68, by: 0.74, radiusFactor: 0.36, colorIdx: 0, speed: 0.00019, drift: 0.06, phase: 5.2, alpha: 0.15 },
-    { bx: 0.48, by: 0.22, radiusFactor: 0.32, colorIdx: 1, speed: 0.0002, drift: 0.04, phase: 2.4, alpha: 0.16 }
-  ];
+  let lastFrameTime = performance.now();
+  let rafId = null;
 
-  function createStar(randomZ) {
-    const tints = ["#ffffff", "#fce7f3", "#dbeafe", "#ede9fe", "#cffafe"];
-    return {
-      x: (Math.random() - 0.5) * 1800,
-      y: (Math.random() - 0.5) * 1200,
-      z: randomZ ? Math.random() * 1100 + 80 : 1180,
-      prevZ: 1180,
-      size: Math.random() * 1.65 + 0.55,
-      twinkleOffset: Math.random() * Math.PI * 2,
-      twinkleSpeed: Math.random() * 0.003 + 0.0012,
-      color: tints[Math.floor(Math.random() * tints.length)]
-    };
+  /**
+   * Traces a gently deckled (hand-cut organic) rectangle for the real paper sheet.
+   */
+  function traceDeckleSheet(c, x, y, w, h, seed) {
+    const rng = mulberry32(seed);
+    const step = 28;
+    const wobble = 1.15;
+
+    c.beginPath();
+    c.moveTo(x + (rng() - 0.5) * wobble, y + (rng() - 0.5) * wobble);
+
+    // Top edge
+    for (let px = x + step; px < x + w; px += step) {
+      c.lineTo(px, y + (rng() - 0.5) * wobble);
+    }
+    c.lineTo(x + w, y + (rng() - 0.5) * wobble);
+
+    // Right edge
+    for (let py = y + step; py < y + h; py += step) {
+      c.lineTo(x + w + (rng() - 0.5) * wobble, py);
+    }
+    c.lineTo(x + w, y + h);
+
+    // Bottom edge
+    for (let px = x + w - step; px > x; px -= step) {
+      c.lineTo(px, y + h + (rng() - 0.5) * wobble);
+    }
+    c.lineTo(x, y + h);
+
+    // Left edge
+    for (let py = y + h - step; py > y; py -= step) {
+      c.lineTo(x + (rng() - 0.5) * wobble, py);
+    }
+    c.closePath();
   }
 
-  for (let i = 0; i < STAR_COUNT; i++) {
-    const s = createStar(true);
-    s.prevZ = s.z;
-    stars.push(s);
+  /**
+   * Pre-renders the physical sheet of paper (desk mat, shadows, grain, laid lines,
+   * tri-fold creases, cotton fibers, botanical flecks, perimeter aging & thickness bevel).
+   */
+  function buildPaperBuffer() {
+    if (!pctx) return;
+    const mood = MOODS[activeMoodKey] || MOODS.rose;
+    paperBuffer.width = Math.max(1, Math.floor(viewW * dpr));
+    paperBuffer.height = Math.max(1, Math.floor(viewH * dpr));
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const rng = mulberry32(activeMoodKey === "rose" ? 104729 : activeMoodKey === "violet" ? 224737 : 350377);
+
+    // 1. Soft matte desk backdrop surrounding the paper edges
+    const deskGrad = pctx.createLinearGradient(0, 0, viewW, viewH);
+    deskGrad.addColorStop(0, mood.deskOuter);
+    deskGrad.addColorStop(1, mood.deskEdge);
+    pctx.fillStyle = deskGrad;
+    pctx.fillRect(0, 0, viewW, viewH);
+
+    // Subtle desk wood/linen horizontal grain lines
+    pctx.save();
+    pctx.strokeStyle = "rgba(60, 44, 30, 0.04)";
+    pctx.lineWidth = 1;
+    for (let gy = 0; gy < viewH; gy += 6) {
+      pctx.beginPath();
+      pctx.moveTo(0, gy + (rng() - 0.5) * 1.4);
+      pctx.lineTo(viewW, gy + (rng() - 0.5) * 1.4);
+      pctx.stroke();
+    }
+    pctx.restore();
+
+    // Responsive sheet inset so the real paper border is visible on every viewport
+    const padX = viewW >= 900 ? Math.min(34, Math.max(18, viewW * 0.024)) : viewW >= 540 ? 14 : 7;
+    const padY = viewH >= 700 ? Math.min(24, Math.max(12, viewH * 0.018)) : 7;
+    const sx = padX;
+    const sy = padY;
+    const sw = Math.max(40, viewW - padX * 2);
+    const sh = Math.max(40, viewH - padY * 2);
+
+    // 2. Multi-layer physical drop shadows beneath the sheet
+    const shadowLayers = [
+      { blur: 28, ox: 0, oy: 12, color: "rgba(44, 30, 18, 0.16)" },
+      { blur: 10, ox: 0, oy: 4, color: "rgba(44, 30, 18, 0.12)" },
+      { blur: 3, ox: 1, oy: 1.5, color: "rgba(44, 30, 18, 0.18)" }
+    ];
+    for (const sl of shadowLayers) {
+      pctx.save();
+      traceDeckleSheet(pctx, sx, sy, sw, sh, 919);
+      pctx.shadowColor = sl.color;
+      pctx.shadowBlur = sl.blur;
+      pctx.shadowOffsetX = sl.ox;
+      pctx.shadowOffsetY = sl.oy;
+      pctx.fillStyle = mood.paperBase;
+      pctx.fill();
+      pctx.restore();
+    }
+
+    // 3. Clip inside the deckled sheet and paint realistic cotton paper layers
+    pctx.save();
+    traceDeckleSheet(pctx, sx, sy, sw, sh, 919);
+    pctx.clip();
+
+    // Base directional warm-lit paper tone
+    const baseGrad = pctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+    baseGrad.addColorStop(0, mood.paperLight);
+    baseGrad.addColorStop(0.52, mood.paperBase);
+    baseGrad.addColorStop(1, mood.paperShade);
+    pctx.fillStyle = baseGrad;
+    pctx.fillRect(sx, sy, sw, sh);
+
+    // Subtle organic pulp mottling washes (mimics uneven handmade sheet thickness)
+    const blotchCount = Math.min(26, Math.max(14, Math.floor((sw * sh) / 52000)));
+    for (let i = 0; i < blotchCount; i++) {
+      const bx = sx + rng() * sw;
+      const by = sy + rng() * sh;
+      const br = 90 + rng() * Math.max(sw, sh) * 0.24;
+      const bright = rng() > 0.45;
+      const bGrad = pctx.createRadialGradient(bx, by, 0, bx, by, br);
+      bGrad.addColorStop(0, bright ? "rgba(255, 253, 248, 0.14)" : "rgba(130, 102, 72, 0.055)");
+      bGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      pctx.fillStyle = bGrad;
+      pctx.beginPath();
+      pctx.arc(bx, by, br, 0, Math.PI * 2);
+      pctx.fill();
+    }
+
+    // Fine laid-paper wire & chain lines (subtle stationery authenticity)
+    pctx.strokeStyle = "rgba(104, 84, 62, 0.026)";
+    pctx.lineWidth = 0.8;
+    for (let ly = sy; ly < sy + sh; ly += 4.5) {
+      pctx.beginPath();
+      pctx.moveTo(sx, ly);
+      pctx.lineTo(sx + sw, ly);
+      pctx.stroke();
+    }
+    pctx.strokeStyle = "rgba(104, 84, 62, 0.032)";
+    for (let lx = sx + 26; lx < sx + sw; lx += 30) {
+      pctx.beginPath();
+      pctx.moveTo(lx, sy);
+      pctx.lineTo(lx, sy + sh);
+      pctx.stroke();
+    }
+
+    // Seamless micro-tooth grain pattern
+    const pattern = pctx.createPattern(grainTile, "repeat");
+    if (pattern) {
+      pctx.fillStyle = pattern;
+      pctx.fillRect(sx, sy, sw, sh);
+    }
+
+    // Realistic soft tri-fold letter creases (like a note freshly unfolded from an envelope)
+    const creases = [
+      { y: sy + sh * 0.335, tilt: (rng() - 0.5) * 4, depth: 0.068 },
+      { y: sy + sh * 0.668, tilt: (rng() - 0.5) * 4, depth: 0.056 }
+    ];
+    for (const cr of creases) {
+      // Soft valley shadow above the crease line
+      const shAbove = pctx.createLinearGradient(0, cr.y - 26, 0, cr.y + 1);
+      shAbove.addColorStop(0, "rgba(80, 60, 40, 0)");
+      shAbove.addColorStop(1, `rgba(80, 60, 40, ${cr.depth})`);
+      pctx.fillStyle = shAbove;
+      pctx.fillRect(sx, cr.y - 26, sw, 27);
+
+      // Faint lit ridge highlight immediately below the crease
+      const hiBelow = pctx.createLinearGradient(0, cr.y, 0, cr.y + 14);
+      hiBelow.addColorStop(0, "rgba(255, 253, 248, 0.52)");
+      hiBelow.addColorStop(1, "rgba(255, 253, 248, 0)");
+      pctx.fillStyle = hiBelow;
+      pctx.fillRect(sx, cr.y, sw, 14);
+
+      // Crisp ultra-thin physical fold line
+      pctx.strokeStyle = `rgba(92, 70, 48, ${(cr.depth * 1.15).toFixed(3)})`;
+      pctx.lineWidth = 0.85;
+      pctx.beginPath();
+      pctx.moveTo(sx, cr.y + cr.tilt * 0.5);
+      pctx.bezierCurveTo(
+        sx + sw * 0.35, cr.y + (rng() - 0.5) * 2.2,
+        sx + sw * 0.68, cr.y + (rng() - 0.5) * 2.2,
+        sx + sw, cr.y - cr.tilt * 0.5
+      );
+      pctx.stroke();
+    }
+
+    // Two subtle corner handling curves (very delicate organic wave)
+    const waves = [
+      { x0: sx + sw * 0.04, y0: sy + sh * 0.14, x1: sx + sw * 0.22, y1: sy + sh * 0.02 },
+      { x0: sx + sw * 0.82, y0: sy + sh * 0.98, x1: sx + sw * 0.97, y1: sy + sh * 0.82 }
+    ];
+    for (const wv of waves) {
+      pctx.strokeStyle = "rgba(96, 74, 52, 0.036)";
+      pctx.lineWidth = 10;
+      pctx.lineCap = "round";
+      pctx.beginPath();
+      pctx.moveTo(wv.x0, wv.y0);
+      pctx.quadraticCurveTo((wv.x0 + wv.x1) * 0.5 + 14, (wv.y0 + wv.y1) * 0.5 - 8, wv.x1, wv.y1);
+      pctx.stroke();
+    }
+
+    // Delicate microscopic cellulose cotton fibers
+    const fiberCount = Math.min(2200, Math.max(850, Math.floor((sw * sh) / 560)));
+    pctx.lineCap = "round";
+    for (let i = 0; i < fiberCount; i++) {
+      const fx = sx + rng() * sw;
+      const fy = sy + rng() * sh;
+      const len = 3 + rng() * 19;
+      const ang = rng() * Math.PI * 2;
+      const bend = (rng() - 0.5) * 6;
+      const ex = fx + Math.cos(ang) * len;
+      const ey = fy + Math.sin(ang) * len;
+      const cx = (fx + ex) * 0.5 - Math.sin(ang) * bend;
+      const cy = (fy + ey) * 0.5 + Math.cos(ang) * bend;
+
+      pctx.strokeStyle = rng() > 0.48 ? mood.fiberLight : mood.fiberDark;
+      pctx.lineWidth = 0.35 + rng() * 0.65;
+      pctx.beginPath();
+      pctx.moveTo(fx, fy);
+      pctx.quadraticCurveTo(cx, cy, ex, ey);
+      pctx.stroke();
+    }
+
+    // Subtle organic cotton rag / botanical fleck inclusions
+    const fleckCount = Math.min(280, Math.max(95, Math.floor((sw * sh) / 4800)));
+    pctx.fillStyle = mood.fleckColor;
+    for (let i = 0; i < fleckCount; i++) {
+      const kx = sx + rng() * sw;
+      const ky = sy + rng() * sh;
+      const kr = 0.35 + rng() * 0.95;
+      pctx.beginPath();
+      pctx.ellipse(kx, ky, kr, kr * (0.55 + rng() * 0.7), rng() * Math.PI, 0, Math.PI * 2);
+      pctx.fill();
+    }
+
+    // Subtle warm edge aging / inner vignette around the sheet perimeter
+    const edgeGrad = pctx.createRadialGradient(
+      sx + sw * 0.5, sy + sh * 0.46, Math.min(sw, sh) * 0.25,
+      sx + sw * 0.5, sy + sh * 0.5, Math.max(sw, sh) * 0.76
+    );
+    edgeGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
+    edgeGrad.addColorStop(0.75, "rgba(116, 86, 54, 0.03)");
+    edgeGrad.addColorStop(1, "rgba(92, 66, 40, 0.14)");
+    pctx.fillStyle = edgeGrad;
+    pctx.fillRect(sx, sy, sw, sh);
+
+    pctx.restore();
+
+    // 4. Physical paper thickness bevel highlight (top-left lit, bottom-right shaded)
+    pctx.save();
+    traceDeckleSheet(pctx, sx, sy, sw, sh, 919);
+    const bevelGrad = pctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+    bevelGrad.addColorStop(0, "rgba(255, 255, 255, 0.72)");
+    bevelGrad.addColorStop(0.5, "rgba(255, 250, 240, 0.18)");
+    bevelGrad.addColorStop(1, "rgba(86, 62, 40, 0.22)");
+    pctx.strokeStyle = bevelGrad;
+    pctx.lineWidth = 1.25;
+    pctx.stroke();
+    pctx.restore();
   }
 
   function resize() {
     if (!canvas || !ctx) return;
     viewW = window.innerWidth;
     viewH = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.floor(viewW * dpr));
     canvas.height = Math.max(1, Math.floor(viewH * dpr));
     canvas.style.width = `${viewW}px`;
     canvas.style.height = `${viewH}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildPaperBuffer();
   }
 
   function applyMoodCSS(key) {
@@ -129,17 +495,40 @@ export function createCosmosEngine(canvas) {
     root.style.setProperty("--bg-top", m.bgTop);
     root.style.setProperty("--bg-mid", m.bgMid);
     root.style.setProperty("--bg-void", m.bgVoid);
+    root.style.setProperty("--ink", m.ink);
+    root.style.setProperty("--text-secondary", m.textSecondary);
+    root.style.setProperty("--muted", m.muted);
+    root.style.setProperty("--surface", m.surface);
+    root.style.setProperty("--surface-strong", m.surfaceStrong);
+    root.style.setProperty("--border", m.border);
+    root.style.setProperty("--border-strong", m.borderStrong);
     root.style.setProperty("--accent", m.accent);
     root.style.setProperty("--accent-secondary", m.accentSecondary);
     root.style.setProperty("--accent-tertiary", m.accentTertiary);
     root.style.setProperty("--accent-dark", m.accentDark);
     root.style.setProperty("--shadow-glow", m.shadowGlow);
+
+    // Sync matching cardstock envelope SVG colors
+    root.style.setProperty("--env-lining-a", m.envLiningA);
+    root.style.setProperty("--env-lining-b", m.envLiningB);
+    root.style.setProperty("--env-side-l1", m.envSideL1);
+    root.style.setProperty("--env-side-l2", m.envSideL2);
+    root.style.setProperty("--env-side-r1", m.envSideR1);
+    root.style.setProperty("--env-side-r2", m.envSideR2);
+    root.style.setProperty("--env-bot-1", m.envBot1);
+    root.style.setProperty("--env-bot-2", m.envBot2);
+    root.style.setProperty("--env-flap-1", m.envFlap1);
+    root.style.setProperty("--env-flap-2", m.envFlap2);
+    root.style.setProperty("--env-flap-in1", m.envFlapIn1);
+    root.style.setProperty("--env-flap-in2", m.envFlapIn2);
+    root.style.setProperty("--env-core", m.envCore);
   }
 
   function setMood(key) {
     if (!MOODS[key]) return;
     activeMoodKey = key;
     applyMoodCSS(key);
+    buildPaperBuffer();
     try {
       localStorage.setItem("sealnote_mood_v1", key);
     } catch { /* ignore storage restrictions */ }
@@ -150,49 +539,30 @@ export function createCosmosEngine(canvas) {
     document.body.classList.toggle("reduced-motion", reducedMotion);
   }
 
-  function burst(originX, originY, count = 42) {
+  /**
+   * Emits soft botanical / gold-leaf dust specks when tapping open paper or unsealing.
+   */
+  function burst(originX, originY, count = 34) {
     if (reducedMotion) return;
-    const palette = currentCloudColors.map(
-      (c) => `rgb(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])})`
-    );
-    palette.push("#ffffff");
-    warpBoost = Math.min(warpBoost + 0.85, 1.75);
+    const m = MOODS[activeMoodKey] || MOODS.rose;
+    const palette = m.clouds.map((c) => `rgb(${c[0]}, ${c[1]}, ${c[2]})`);
+    palette.push("#c9a24b", "#fffaf0");
 
     for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-      const speed = 80 + Math.random() * 280;
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const speed = 55 + Math.random() * 190;
       burstParticles.push({
         x: originX,
         y: originY,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        radius: 1.5 + Math.random() * 2.7,
-        alpha: 1,
-        decay: 0.65 + Math.random() * 0.55,
+        vy: Math.sin(angle) * speed - 25,
+        radius: 1.8 + Math.random() * 2.8,
+        alpha: 0.9,
+        decay: 0.72 + Math.random() * 0.55,
         color: palette[Math.floor(Math.random() * palette.length)]
       });
     }
   }
-
-  function spawnShootingStar() {
-    const startX = Math.random() * viewW * 0.85;
-    const startY = Math.random() * viewH * 0.42;
-    const angle = Math.PI * (0.16 + Math.random() * 0.14);
-    const speed = 560 + Math.random() * 320;
-    shootingStars.push({
-      x: startX,
-      y: startY,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      len: 100 + Math.random() * 90,
-      life: 0,
-      maxLife: 0.75 + Math.random() * 0.45
-    });
-  }
-
-  let nextMeteorTime = performance.now() + 3400;
-  let lastFrameTime = performance.now();
-  let rafId = null;
 
   function draw(timestamp) {
     if (!ctx) return;
@@ -203,158 +573,41 @@ export function createCosmosEngine(canvas) {
     pointer.x += (pointer.targetX - pointer.x) * 0.06;
     pointer.y += (pointer.targetY - pointer.y) * 0.06;
 
-    const targetMood = MOODS[activeMoodKey] || MOODS.rose;
-    for (let i = 0; i < currentCloudColors.length; i++) {
-      for (let ch = 0; ch < 3; ch++) {
-        currentCloudColors[i][ch] += (targetMood.clouds[i][ch] - currentCloudColors[i][ch]) * 0.04;
-      }
-    }
+    // 1. Blit pre-rendered physical paper sheet buffer
+    ctx.drawImage(paperBuffer, 0, 0, viewW, viewH);
 
-    warpBoost *= Math.pow(0.22, dt);
-    if (warpBoost < 0.005) warpBoost = 0;
-
-    ctx.globalCompositeOperation = "source-over";
-    const baseGrad = ctx.createRadialGradient(
-      viewW * 0.5 + pointer.x * -18,
-      viewH * 0.38 + pointer.y * -14,
-      0,
-      viewW * 0.5,
-      viewH * 0.5,
-      Math.max(viewW, viewH) * 0.85
-    );
-    baseGrad.addColorStop(0, targetMood.bgTop);
-    baseGrad.addColorStop(0.5, targetMood.bgMid);
-    baseGrad.addColorStop(1, targetMood.bgVoid);
-    ctx.fillStyle = baseGrad;
+    // 2. Soft interactive directional sunlight sheen responding to pointer tilt
+    const lx = viewW * (0.38 + pointer.x * 0.14);
+    const ly = viewH * (0.28 + pointer.y * 0.12);
+    const lightGrad = ctx.createRadialGradient(lx, ly, 0, lx, ly, Math.max(viewW, viewH) * 0.65);
+    lightGrad.addColorStop(0, "rgba(255, 252, 244, 0.22)");
+    lightGrad.addColorStop(0.55, "rgba(255, 250, 238, 0.05)");
+    lightGrad.addColorStop(1, "rgba(90, 68, 44, 0.03)");
+    ctx.fillStyle = lightGrad;
     ctx.fillRect(0, 0, viewW, viewH);
 
-    // Faint Milky Way dust ribbon
-    ctx.save();
-    ctx.translate(viewW * 0.5, viewH * 0.5);
-    ctx.rotate(-0.42);
-    const bandColor = currentCloudColors[1];
-    const bandGrad = ctx.createLinearGradient(0, -viewH * 0.24, 0, viewH * 0.24);
-    bandGrad.addColorStop(0, "rgba(0,0,0,0)");
-    bandGrad.addColorStop(0.5, `rgba(${Math.round(bandColor[0])}, ${Math.round(bandColor[1])}, ${Math.round(bandColor[2])}, 0.085)`);
-    bandGrad.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = bandGrad;
-    ctx.fillRect(-viewW, -viewH * 0.26, viewW * 2, viewH * 0.52);
-    ctx.restore();
-
-    // Breathing layered nebula gas clouds
-    ctx.globalCompositeOperation = "screen";
-    const minSide = Math.min(viewW, viewH);
-    const maxSide = Math.max(viewW, viewH);
-    for (let i = 0; i < nebulaBlobs.length; i++) {
-      const b = nebulaBlobs[i];
-      const t = reducedMotion ? 0 : now * b.speed;
-      const cx = (b.bx + Math.sin(t + b.phase) * b.drift) * viewW + pointer.x * (-20 - i * 4);
-      const cy = (b.by + Math.cos(t * 0.85 + b.phase) * b.drift) * viewH + pointer.y * (-16 - i * 3);
-      const radius = (minSide * 0.45 + maxSide * 0.55) * b.radiusFactor * (1 + Math.sin(t * 1.4 + b.phase) * 0.08);
-      const rgb = currentCloudColors[b.colorIdx];
-      const r = Math.round(rgb[0]);
-      const g = Math.round(rgb[1]);
-      const bl = Math.round(rgb[2]);
-
-      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-      grad.addColorStop(0, `rgba(${r}, ${g}, ${bl}, ${b.alpha})`);
-      grad.addColorStop(0.42, `rgba(${r}, ${g}, ${bl}, ${(b.alpha * 0.42).toFixed(3)})`);
-      grad.addColorStop(1, `rgba(${r}, ${g}, ${bl}, 0)`);
-      ctx.fillStyle = grad;
+    // 3. Very subtle drifting window / leaf sunlight dapples in upper corner
+    if (!reducedMotion) {
+      const sway = Math.sin(now * 0.00038) * 18;
+      const swayY = Math.cos(now * 0.00028) * 12;
+      ctx.save();
+      ctx.fillStyle = "rgba(86, 66, 42, 0.028)";
       ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.ellipse(viewW * 0.88 + sway, viewH * 0.14 + swayY, viewW * 0.22, viewH * 0.09, -0.45, 0, Math.PI * 2);
       ctx.fill();
-    }
-
-    // 3D perspective starfield
-    const halfW = viewW * 0.5;
-    const halfH = viewH * 0.5;
-    const fov = Math.min(viewW, viewH) * 0.78 + 260;
-    const speedZ = reducedMotion ? 0 : (36 + warpBoost * 520) * dt;
-
-    for (let i = 0; i < stars.length; i++) {
-      const s = stars[i];
-      s.prevZ = s.z;
-      s.z -= speedZ;
-      if (s.z <= 12) {
-        const recycled = createStar(false);
-        s.x = recycled.x;
-        s.y = recycled.y;
-        s.z = recycled.z;
-        s.prevZ = recycled.z;
-        s.color = recycled.color;
-        continue;
-      }
-
-      const depthFactor = 1 - s.z / 1200;
-      const pxOff = pointer.x * -44 * depthFactor;
-      const pyOff = pointer.y * -34 * depthFactor;
-      const sx = (s.x / s.z) * fov + halfW + pxOff;
-      const sy = (s.y / s.z) * fov + halfH + pyOff;
-      if (sx < -40 || sx > viewW + 40 || sy < -40 || sy > viewH + 40) continue;
-
-      const twinkle = reducedMotion ? 0.85 : 0.62 + 0.38 * Math.sin(now * s.twinkleSpeed + s.twinkleOffset);
-      const alpha = Math.min(1, Math.max(0.08, depthFactor * 1.15 * twinkle));
-      const rad = Math.max(0.45, s.size * (0.35 + depthFactor * 1.15));
-
-      if (warpBoost > 0.08 && !reducedMotion) {
-        const px = (s.x / s.prevZ) * fov + halfW + pxOff;
-        const py = (s.y / s.prevZ) * fov + halfH + pyOff;
-        ctx.strokeStyle = s.color;
-        ctx.globalAlpha = alpha * 0.7;
-        ctx.lineWidth = rad;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(sx, sy);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = s.color;
-      ctx.globalAlpha = alpha;
       ctx.beginPath();
-      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      ctx.ellipse(viewW * 0.12 - sway * 0.7, viewH * 0.88 - swayY * 0.6, viewW * 0.18, viewH * 0.07, 0.35, 0, Math.PI * 2);
       ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // Occasional shooting stars
-    if (!reducedMotion && now >= nextMeteorTime) {
-      spawnShootingStar();
-      nextMeteorTime = now + 4200 + Math.random() * 4400;
+      ctx.restore();
     }
 
-    for (let i = shootingStars.length - 1; i >= 0; i--) {
-      const m = shootingStars[i];
-      m.life += dt;
-      if (m.life >= m.maxLife) {
-        shootingStars.splice(i, 1);
-        continue;
-      }
-      m.x += m.vx * dt;
-      m.y += m.vy * dt;
-      const fade = Math.sin((m.life / m.maxLife) * Math.PI);
-      const norm = Math.hypot(m.vx, m.vy) || 1;
-      const tx = m.x - (m.vx / norm) * m.len;
-      const ty = m.y - (m.vy / norm) * m.len;
-      const mGrad = ctx.createLinearGradient(tx, ty, m.x, m.y);
-      mGrad.addColorStop(0, "rgba(255,255,255,0)");
-      mGrad.addColorStop(1, `rgba(255,240,250,${(fade * 0.92).toFixed(3)})`);
-      ctx.strokeStyle = mGrad;
-      ctx.lineWidth = 2;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(tx, ty);
-      ctx.lineTo(m.x, m.y);
-      ctx.stroke();
-    }
-
-    // Interactive stardust burst particles
+    // 4. Interactive gold-dust / wax-confetti burst particles on empty paper tap
     for (let i = burstParticles.length - 1; i >= 0; i--) {
       const p = burstParticles[i];
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.vx *= Math.pow(0.18, dt);
-      p.vy *= Math.pow(0.18, dt);
+      p.vy += 90 * dt;
+      p.vx *= Math.pow(0.16, dt);
       p.alpha -= p.decay * dt;
       if (p.alpha <= 0) {
         burstParticles.splice(i, 1);
@@ -368,7 +621,6 @@ export function createCosmosEngine(canvas) {
     }
 
     ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
     rafId = requestAnimationFrame(draw);
   }
 
@@ -383,7 +635,7 @@ export function createCosmosEngine(canvas) {
   const onMouseMove = (e) => updatePointer(e.clientX, e.clientY);
   const onLeave = () => { pointer.active = false; pointer.targetX = 0; pointer.targetY = 0; };
   const onTouch = (e) => { if (e.touches && e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY); };
-  const onSkyClick = (e) => {
+  const onPaperClick = (e) => {
     const t = e.target;
     if (
       t && t.closest &&
@@ -391,7 +643,7 @@ export function createCosmosEngine(canvas) {
     ) {
       return;
     }
-    burst(e.clientX, e.clientY, 18);
+    burst(e.clientX, e.clientY, 16);
   };
 
   applyMoodCSS(activeMoodKey);
@@ -403,7 +655,7 @@ export function createCosmosEngine(canvas) {
   window.addEventListener("touchstart", onTouch, { passive: true });
   window.addEventListener("touchmove", onTouch, { passive: true });
   window.addEventListener("touchend", onLeave);
-  document.addEventListener("click", onSkyClick);
+  document.addEventListener("click", onPaperClick);
   rafId = requestAnimationFrame(draw);
 
   return {
@@ -421,13 +673,13 @@ export function createCosmosEngine(canvas) {
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("touchmove", onTouch);
       window.removeEventListener("touchend", onLeave);
-      document.removeEventListener("click", onSkyClick);
+      document.removeEventListener("click", onPaperClick);
     }
   };
 }
 
 /**
- * Reusable front-facing 3D cosmic envelope (bounded sway, zero backside flip, click/tap only).
+ * Reusable front-facing 3D stationery envelope (bounded sway, zero backside flip, click/tap only).
  * Supports locked mode on Home (padlock click opens 12-digit code entry) and open mode post-unlock.
  */
 export function create3DEnvelope({
@@ -441,6 +693,7 @@ export function create3DEnvelope({
   readBtn = null,
   spinBtn = null,
   cosmos = null,
+  onOpen = null,
   onCtaClick = null,
   locked = false,
   onLockedClick = null,
@@ -495,9 +748,11 @@ export function create3DEnvelope({
     objectEl.classList.add("is-open");
     syncUI();
 
+    if (typeof onOpen === "function") onOpen();
+
     const target = sealEl || objectEl;
     const rect = target.getBoundingClientRect();
-    if (cosmos) cosmos.burst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 48);
+    if (cosmos) cosmos.burst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 42);
   }
 
   function reseal() {
@@ -696,7 +951,7 @@ export function createParticleSystem(canvas) {
   resize();
   window.addEventListener("resize", resize);
 
-  const palettes = ["#e04098", "#8b3dff", "#38bdf8", "#f4d35e", "#ff85c8", "#ffffff"];
+  const palettes = ["#9e2a3b", "#c99a4e", "#b86b52", "#6f8567", "#7a334a", "#2b5e6f"];
 
   function burst(x, y, count = 28, mode = "mixed") {
     for (let i = 0; i < count; i++) {
