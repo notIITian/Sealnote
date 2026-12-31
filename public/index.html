@@ -43,13 +43,13 @@
       <!-- ============ VIEW: HOME ============ -->
       <section id="view-home" class="view">
         <div class="hero">
-          <!-- Interactive Front-Facing 3D Cosmic Envelope (no backside flip, no swipe) -->
+          <!-- Locked Front-Facing 3D Cosmic Envelope (cannot be unsealed without a 12-digit code) -->
           <div class="env-stage-wrap">
             <div class="env-orbit-zone" id="home-env-zone">
               <div class="env-orbit-ring" aria-hidden="true"></div>
               <div class="env-floor-glow" aria-hidden="true"></div>
 
-              <div class="env-3d-object" id="home-env-obj" role="button" tabindex="0" aria-label="Tap to unseal the 3D envelope preview">
+              <div class="env-3d-object is-locked" id="home-env-obj" role="button" tabindex="0" aria-label="Sealed envelope — enter a 12-digit code to open">
                 <div class="env-core" aria-hidden="true"></div>
                 <div class="env-edge env-edge-left" aria-hidden="true"></div>
                 <div class="env-edge env-edge-right" aria-hidden="true"></div>
@@ -58,15 +58,6 @@
 
                 <div class="env-face-front">
                   <div class="env-lining"></div>
-
-                  <!-- Emerging card slides straight out of the pocket & floats in front -->
-                  <div class="env-inner-card" id="home-env-card" role="button" tabindex="-1" aria-label="Create your private card">
-                    <span class="env-mini-accent" aria-hidden="true"></span>
-                    <span class="env-mini-eyebrow">Encrypted &middot; Link-Only</span>
-                    <span class="env-mini-title">A Private Note</span>
-                    <span class="env-mini-sub">Seal photos, video, and voice notes behind a 12-digit code.</span>
-                    <button type="button" class="env-mini-cta" id="home-env-cta">Create a Card &rarr;</button>
-                  </div>
 
                   <div class="env-pocket" aria-hidden="true">
                     <div class="env-fold-left"></div>
@@ -80,9 +71,9 @@
                     <div class="env-flap-inner"></div>
                   </div>
 
-                  <button type="button" class="env-wax-seal" id="home-env-seal" aria-label="Break wax seal">
+                  <button type="button" class="env-wax-seal" id="home-env-seal" aria-label="Locked — enter 12-digit code to open">
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                      <path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-2a2 2 0 1 1 4 0v2h-4V7Zm3 8.73V17a1 1 0 1 1-2 0v-1.27a1.5 1.5 0 1 1 2 0Z" />
                     </svg>
                   </button>
                 </div>
@@ -92,7 +83,6 @@
             </div>
 
             <div class="env-actions-row">
-              <button type="button" class="env-chip-btn is-primary" id="home-env-unseal-btn">Tap Seal to Unseal</button>
               <button type="button" class="env-chip-btn" id="home-env-spin-btn" aria-pressed="true">3D Motion: On</button>
             </div>
           </div>
@@ -372,7 +362,7 @@
                   <div class="env-face-front">
                     <div class="env-lining"></div>
 
-                    <!-- Card pops cleanly out of pocket & floats in front -->
+                    <!-- Card stays hidden until flap opens, then slides cleanly out & floats in front -->
                     <div class="env-inner-card" id="rev-env-card" role="button" tabindex="-1" aria-label="Open full greeting card">
                       <span class="env-mini-accent" aria-hidden="true"></span>
                       <span class="env-mini-eyebrow" id="rev-env-eyebrow">Encrypted &middot; For You</span>
@@ -385,138 +375,24 @@
                       <div class="env-fold-left"></div>
                       <div class="env-fold-right"></div>
                       <div class="env-fold-bottom"></div>
+                      <svg class="env-pocket-creases" viewBox="0 0 400 260" preserveAspectRatio="none">
+                        <path d="M 0,260 L 200,115 L 400,260" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                        <path d="M 0,0 L 200,136 L 400,0" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" vector-effect="non-scaling-stroke" />
+                      </svg>
                       <div class="env-pocket-sheen" id="rev-env-sheen"></div>
                     </div>
 
                     <div class="env-flap-hinge" aria-hidden="true">
-                      <div class="env-flap-outer"></div>
-                      <div class="env-flap-inner"></div>
-                    </div>
-
-                    <button type="button" class="env-wax-seal" id="rev-env-seal" aria-label="Tap seal to break and open">
-                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                      </svg>
-                    </button>
-                  </div>
-
-                  <div class="env-face-back" aria-hidden="true"></div>
-                </div>
-              </div>
-
-              <div class="env-actions-row">
-                <button type="button" class="env-chip-btn is-primary" id="rev-env-unseal-btn">Tap Seal to Unseal</button>
-                <button type="button" class="env-chip-btn is-hidden" id="rev-env-read-btn">Read Full Card</button>
-              </div>
-            </div>
-            <p class="muted-sm center-text">Tap the wax seal to open your private card</p>
-          </div>
-
-          <!-- Legacy Scratch-off reveal (kept for cards created with scratch style) -->
-          <div id="scratch-widget" class="scratch-stage hidden">
-            <div class="scratch-frame">
-              <div class="scratch-under">Tap to view your card!</div>
-              <canvas id="scratch-canvas"></canvas>
-            </div>
-            <p class="muted-sm">Rub across the gold foil to reveal</p>
-          </div>
-
-          <!-- Legacy Ribbon reveal (kept for cards created with ribbon style) -->
-          <div id="ribbon-widget" class="ribbon-stage hidden">
-            <div class="gift-box">
-              <div class="ribbon-v"></div>
-              <div class="ribbon-h"></div>
-              <div class="ribbon-bow">🎀</div>
-            </div>
-            <label class="ribbon-slider-wrap">
-              <span>Slide right to untie ribbon →</span>
-              <input id="in-ribbon-slider" type="range" min="0" max="100" value="0" />
-            </label>
-          </div>
-        </div>
-
-        <!-- Revealed greeting card with smooth 3D parallax sheen -->
-        <div id="revealed-wrap" class="hidden">
-          <div class="meta-pills">
-            <span id="meta-views" class="pill"></span>
-            <span id="meta-expiry" class="pill"></span>
-          </div>
-
-          <div class="final-card-stage">
-            <article id="final-card" class="greeting-surface"></article>
-          </div>
-
-          <div class="reveal-tools">
-            <button id="btn-burst-hearts" class="btn-secondary" type="button">✨ Celebrate</button>
-            <button id="btn-report-card" class="btn-ghost-sm" type="button">Report card</button>
-          </div>
-          <p class="muted-sm center-text">Tap anywhere on the card for sparkles (or gently shake your phone!)</p>
-        </div>
-      </section>
-
-      <!-- ============ VIEW: SENDER MANAGE / REVOKE ============ -->
-      <section id="view-manage" class="view hidden">
-        <div class="card-panel center">
-          <div class="wax-badge">🗑</div>
-          <h2>Manage your card</h2>
-          <p class="muted-sm">
-            Revoking this card immediately blocks future opens and permanently clears its encrypted message from Firestore.
-          </p>
-          <div class="code-box">
-            <span class="muted-sm">Card Code</span>
-            <div id="manage-code-display" class="code-mono"></div>
-          </div>
-          <p id="manage-status" class="muted-sm hidden"></p>
-          <button id="btn-confirm-revoke" class="btn-danger full" type="button">Revoke &amp; Erase Card Now</button>
-        </div>
-      </section>
-    </main>
-
-    <!-- Live Nebula Mood & Motion Controls -->
-    <nav class="controls-dock" aria-label="Cosmic background controls">
-      <button type="button" class="mood-btn is-active" data-mood="rose">
-        <span class="mood-swatch" style="background: linear-gradient(135deg, #e04098, #8b3dff);"></span>
-        Deep Rose
-      </button>
-      <button type="button" class="mood-btn" data-mood="violet">
-        <span class="mood-swatch" style="background: linear-gradient(135deg, #a855f7, #6366f1);"></span>
-        Cosmic Violet
-      </button>
-      <button type="button" class="mood-btn" data-mood="cyan">
-        <span class="mood-swatch" style="background: linear-gradient(135deg, #22d3ee, #34d399);"></span>
-        Aurora Cyan
-      </button>
-      <button type="button" class="motion-btn" id="motion-toggle-btn" aria-pressed="false">
-        Motion: On
-      </button>
-    </nav>
-
-    <footer class="footer">
-      <p>SealNote · Link-only &amp; private · Hosted on Firebase Spark &amp; Cloudinary Free</p>
-    </footer>
-  </div>
-
-  <!-- Toast notification -->
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-
-  <!-- Report Modal -->
-  <div id="report-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="report-title">
-    <div class="modal-card">
-      <h3 id="report-title">Report inappropriate content</h3>
-      <p class="muted-sm">Reports are private and help keep the platform safe.</p>
-      <select id="in-report-reason">
-        <option value="Harassment or abuse">Harassment or abuse</option>
-        <option value="Spam or scam">Spam or scam</option>
-        <option value="Illegal or harmful content">Illegal or harmful content</option>
-        <option value="Other">Other</option>
-      </select>
-      <div class="modal-actions">
-        <button id="btn-report-cancel" class="btn-ghost-sm" type="button">Cancel</button>
-        <button id="btn-report-send" class="btn-danger" type="button">Submit Report</button>
-      </div>
-    </div>
-  </div>
-
-  <script type="module" src="./app.js"></script>
-</body>
-</html>
+                      <div class="env-flap-outer">
+                        <svg class="env-flap-svg" viewBox="0 0 400 151" preserveAspectRatio="none">
+                          <defs>
+                            <linearGradient id="revFlapOuterGrad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stop-color="#5d309e" />
+                              <stop offset="100%" stop-color="#28124b" />
+                            </linearGradient>
+                            <radialGradient id="revFlapSpec" cx="50%" cy="22%" r="60%">
+                              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18" />
+                              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                            </radialGradient>
+                          </defs>
+                          <path d="M 0,21 Q 0,0 21,0 L 379,0 Q 400,0 400,21 L 210,145 Q 200,151 190,145 Z" fill="url(#revFlap
