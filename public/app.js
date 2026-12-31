@@ -13,6 +13,8 @@ import {
   submitAbuseReport
 } from "./firebase-client.js";
 import {
+  createCosmosEngine,
+  create3DEnvelope,
   createParticleSystem,
   initScratchCard,
   attachCardParallax,
@@ -27,7 +29,9 @@ const BG_PRESETS = {
   night: "linear-gradient(145deg,#252035,#3F3147)"
 };
 
+const cosmos = createCosmosEngine(document.getElementById("cosmos-canvas"));
 const fx = createParticleSystem(document.getElementById("fx-canvas"));
+let homeEnv = null;
 
 const state = {
   step: 1,
@@ -63,6 +67,7 @@ function showView(name) {
   });
   state.cleanupFns.forEach((fn) => fn());
   state.cleanupFns = [];
+  if (name === "home" && homeEnv) homeEnv.resetInstant();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -235,6 +240,54 @@ function init() {
 
   $("creator-code-display").textContent = formatCode(state.code);
 
+  // Sync nebula mood pills & motion toggle
+  const currentMood = cosmos.getMood();
+  document.querySelectorAll(".mood-btn").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.mood === currentMood);
+    btn.addEventListener("click", () => {
+      cosmos.setMood(btn.dataset.mood);
+      document.querySelectorAll(".mood-btn").forEach((b) =>
+        b.classList.toggle("is-active", b === btn)
+      );
+    });
+  });
+
+  const motionBtn = $("motion-toggle-btn");
+  const syncMotionLabel = () => {
+    const reduced = cosmos.getReducedMotion();
+    if (motionBtn) {
+      motionBtn.textContent = reduced ? "Motion: Reduced" : "Motion: On";
+      motionBtn.setAttribute("aria-pressed", String(reduced));
+    }
+    if (homeEnv) homeEnv.syncMotion();
+  };
+
+  if (motionBtn) {
+    motionBtn.addEventListener("click", () => {
+      cosmos.setReducedMotion(!cosmos.getReducedMotion());
+      syncMotionLabel();
+      showToast(cosmos.getReducedMotion() ? "Motion reduced" : "Cosmic motion enabled");
+    });
+  }
+
+  // Front-facing 3D cosmic envelope on Home hero (click/tap only, zero swipe)
+  homeEnv = create3DEnvelope({
+    objectEl: $("home-env-obj"),
+    zoneEl: $("home-env-zone"),
+    sealEl: $("home-env-seal"),
+    innerCardEl: $("home-env-card"),
+    ctaEl: $("home-env-cta"),
+    sheenEl: $("home-env-sheen"),
+    unsealBtn: $("home-env-unseal-btn"),
+    spinBtn: $("home-env-spin-btn"),
+    cosmos,
+    onCtaClick: () => {
+      setCreateStep(1);
+      showView("create");
+    }
+  });
+  syncMotionLabel();
+
   // Set default date bounds for custom expiry
   const tomorrow = new Date(Date.now() + 86400000).toISOString().split("T")[0];
   const maxDay = new Date(Date.now() + APP_CONFIG.limits.maxExpiryDays * 86400000)
@@ -244,12 +297,11 @@ function init() {
   $("in-expiry-date").max = maxDay;
   $("in-expiry-date").value = tomorrow;
 
-  // Navigation
+  // Navigation (top-right Enter Code button removed)
   $("btn-home").addEventListener("click", () => {
     history.replaceState(null, "", window.location.pathname);
     showView("home");
   });
-  $("btn-nav-open").addEventListener("click", () => showView("unlock"));
   $("btn-start-unlock").addEventListener("click", () => showView("unlock"));
   $("btn-start-create").addEventListener("click", () => {
     setCreateStep(1);
@@ -386,6 +438,7 @@ function init() {
   $("btn-burst-hearts").addEventListener("click", (e) => {
     const rect = e.target.getBoundingClientRect();
     fx.burst(rect.left + rect.width / 2, rect.top, 36, "mixed");
+    cosmos.burst(rect.left + rect.width / 2, rect.top, 34);
   });
 
   // Report modal
@@ -600,7 +653,7 @@ async function handleSealCard() {
     );
     $("btn-whatsapp-share").href = `https://wa.me/?text=${waText}`;
 
-    // Local client-side QR code (code never leaves the browser)
+    // Local client-side QR code inside a high-contrast white box
     const qrBox = $("qr-container");
     qrBox.innerHTML = "";
     if (window.qrcode) {
@@ -615,6 +668,7 @@ async function handleSealCard() {
 
     showView("share");
     fx.burst(window.innerWidth / 2, window.innerHeight * 0.35, 36, "mixed");
+    cosmos.burst(window.innerWidth / 2, window.innerHeight * 0.35, 42);
   } catch (err) {
     showToast(err.message || "Failed to seal card.");
   } finally {
@@ -685,7 +739,13 @@ function startRevealStage(res) {
     $(id).classList.add("hidden")
   );
 
+  let revEnv = null;
+
   const completeReveal = () => {
+    if (revEnv) {
+      revEnv.destroy();
+      revEnv = null;
+    }
     $("reveal-stage").classList.add("hidden");
     $("revealed-wrap").classList.remove("hidden");
 
@@ -698,6 +758,7 @@ function startRevealStage(res) {
       hoursLeft >= 48 ? `Expires in ${Math.round(hoursLeft / 24)}d` : `Expires in ${hoursLeft}h`;
 
     fx.burst(window.innerWidth / 2, window.innerHeight * 0.35, 48, "mixed");
+    cosmos.burst(window.innerWidth / 2, window.innerHeight * 0.35, 52);
 
     const onCardTap = (e) => {
       if (e.target.closest("audio, video, button")) return;
@@ -706,9 +767,10 @@ function startRevealStage(res) {
     finalCard.addEventListener("click", onCardTap);
 
     const offParallax = attachCardParallax(finalCard);
-    const offShake = attachShakeBurst(() =>
-      fx.burst(window.innerWidth / 2, window.innerHeight * 0.3, 30, "hearts")
-    );
+    const offShake = attachShakeBurst(() => {
+      fx.burst(window.innerWidth / 2, window.innerHeight * 0.3, 30, "hearts");
+      cosmos.burst(window.innerWidth / 2, window.innerHeight * 0.3, 28);
+    });
     state.cleanupFns.push(
       () => finalCard.removeEventListener("click", onCardTap),
       offParallax,
@@ -731,25 +793,33 @@ function startRevealStage(res) {
       }
     };
   } else {
+    // Front-facing 3D cosmic envelope: click/tap wax seal -> card slides out in front -> Open Full Card
     $("envelope-widget").classList.remove("hidden");
-    const body = $("env-drag-area");
-    body.classList.remove("open");
-    let opened = false;
-    const triggerOpen = () => {
-      if (opened) return;
-      opened = true;
-      body.classList.add("open");
-      const rect = body.getBoundingClientRect();
-      fx.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 26, "hearts");
-      setTimeout(completeReveal, 950);
-    };
-    $("btn-wax-seal").onclick = triggerOpen;
-    let startY = null;
-    body.onpointerdown = (e) => { startY = e.clientY; };
-    body.onpointerup = (e) => {
-      if (startY !== null && startY - e.clientY > 40) triggerOpen();
-      startY = null;
-    };
+    $("rev-env-eyebrow").textContent = res.payload.to ? `For ${res.payload.to}` : "Encrypted · For You";
+    $("rev-env-title").textContent = res.payload.heading || "Your Private Card";
+    $("rev-env-sub").textContent = "Tap below to reveal your full message & media.";
+
+    revEnv = create3DEnvelope({
+      objectEl: $("rev-env-obj"),
+      zoneEl: $("rev-env-zone"),
+      sealEl: $("rev-env-seal"),
+      innerCardEl: $("rev-env-card"),
+      ctaEl: $("rev-env-cta"),
+      sheenEl: $("rev-env-sheen"),
+      unsealBtn: $("rev-env-unseal-btn"),
+      readBtn: $("rev-env-read-btn"),
+      cosmos,
+      onCtaClick: completeReveal,
+      initialAutoSpin: true
+    });
+    revEnv.resetInstant();
+
+    state.cleanupFns.push(() => {
+      if (revEnv) {
+        revEnv.destroy();
+        revEnv = null;
+      }
+    });
   }
 }
 
