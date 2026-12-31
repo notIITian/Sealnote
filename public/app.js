@@ -13,9 +13,10 @@ import {
   submitAbuseReport
 } from "./firebase-client.js";
 import {
-  createCosmosEngine,
-  create3DEnvelope,
+  createCosmicBackdrop,
+  generatePaperTextureUrls,
   createParticleSystem,
+  create3DEnvelope,
   initScratchCard,
   attachCardParallax,
   attachShakeBurst
@@ -29,9 +30,37 @@ const BG_PRESETS = {
   night: "linear-gradient(145deg,#252035,#3F3147)"
 };
 
-const cosmos = createCosmosEngine(document.getElementById("cosmos-canvas"));
+const MOOD_KEY = "sealnote_mood_v1";
+const MOTION_KEY = "sealnote_motion_v1";
+
+function loadPref(key, fallback) {
+  try {
+    const val = localStorage.getItem(key);
+    return val === null ? fallback : val;
+  } catch {
+    return fallback;
+  }
+}
+
+function savePref(key, value) {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch { /* ignore storage restrictions */ }
+}
+
+const initialMood = ["rose", "violet", "cyan"].includes(loadPref(MOOD_KEY, "violet"))
+  ? loadPref(MOOD_KEY, "violet")
+  : "violet";
+const initialMotion = loadPref(MOTION_KEY, "true") !== "false";
+
+document.documentElement.setAttribute("data-mood", initialMood);
+generatePaperTextureUrls();
+
+const cosmos = createCosmicBackdrop(document.getElementById("cosmos-canvas"), {
+  mood: initialMood,
+  motion: initialMotion
+});
 const fx = createParticleSystem(document.getElementById("fx-canvas"));
-let homeEnv = null;
 
 const state = {
   step: 1,
@@ -41,15 +70,22 @@ const state = {
   bgValue: BG_PRESETS.parchment,
   bgFile: null,
   bgPreviewUrl: "",
-  photos: [], // [{ file, previewUrl }]
-  video: null, // { file, previewUrl }
-  audio: null, // { file, previewUrl }
+  photos: [],
+  video: null,
+  audio: null,
   recorder: null,
   recordChunks: [],
   activeCardCodeHash: "",
   manageTarget: null,
+  activeAudioEl: null,
+  audioAutoplayBlocked: false,
+  motionEnabled: initialMotion,
+  mood: initialMood,
   cleanupFns: []
 };
+
+let homeEnv = null;
+let revEnv = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -61,14 +97,45 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.add("hidden"), 2800);
 }
 
+function stopActiveAudio() {
+  if (state.activeAudioEl) {
+    try {
+      state.activeAudioEl.pause();
+      state.activeAudioEl.currentTime = 0;
+    } catch { /* ignore */ }
+    state.activeAudioEl = null;
+  }
+  state.audioAutoplayBlocked = false;
+}
+
 function showView(name) {
+  if (name !== "reveal") {
+    stopActiveAudio();
+    revEnv?.reset();
+  }
   ["home", "create", "share", "unlock", "reveal", "manage"].forEach((v) => {
     $(`view-${v}`).classList.toggle("hidden", v !== name);
   });
   state.cleanupFns.forEach((fn) => fn());
   state.cleanupFns = [];
-  if (name === "home" && homeEnv) homeEnv.resetInstant();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function syncMotionUI() {
+  const label = state.motionEnabled ? "Motion: On" : "Motion: Off";
+  const heroLabel = state.motionEnabled ? "3D Motion: On" : "3D Motion: Off";
+  $("btn-dock-motion").textContent = label;
+  $("btn-home-motion").textContent = heroLabel;
+  cosmos.setMotion(state.motionEnabled);
+  homeEnv?.setMotion(state.motionEnabled);
+  revEnv?.setMotion(state.motionEnabled);
+}
+
+function syncMoodUI() {
+  document.querySelectorAll("#cosmic-dock [data-mood]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.mood === state.mood);
+  });
+  cosmos.setMood(state.mood);
 }
 
 function setCreateStep(step) {
@@ -99,18 +166,71 @@ function getExpiryDateMs() {
   return chosen;
 }
 
-/* ---------- Card DOM Renderer (textContent-only -> XSS-safe) ---------- */
-function renderCardSurface(container, cardData, options = {}) {
-  container.innerHTML = "";
-  container.style.color = cardData.textColor || "#2A211C";
+function isDarkColorValue(bgType, bgValue) {
+  if (bgType === "image") return false;
+  if (!bgValue || typeof bgValue !== "string") return false;
+  const v = bgValue.toLowerCase();
+  if (v.includes("#252035") || v.includes("#3f3147")) return true;
+  const hexMatches = v.match(/#([0-9a-f]{3}|[0-9a-f]{6})\b/gi);
+  if (!hexMatches || !hexMatches.length) return false;
+  let totalLum = 0;
+  for (const raw of hexMatches) {
+    let h = raw.slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    totalLum += (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+  return totalLum / hexMatches.length < 0.45;
+}
 
+function resolveCardBackground(cardData) {
   if (cardData.bgType === "image" && cardData.bgImage) {
     const safeBg = validateSafeMediaUrl(cardData.bgImage);
-    container.style.background = safeBg
-      ? `linear-gradient(rgba(255,255,255,0.22), rgba(255,255,255,0.32)), url("${safeBg}") center/cover no-repeat`
-      : BG_PRESETS.parchment;
+    if (safeBg) {
+      return `linear-gradient(rgba(255,255,255,0.2), rgba(255,255,255,0.28)), url("${safeBg}") center/cover no-repeat`;
+    }
+  }
+  return cardData.bgValue || BG_PRESETS.parchment;
+}
+
+/* ---------- Card DOM Renderer (textContent-only -> XSS-safe) ---------- */
+function renderCardSurface(container, cardData, opts = {}) {
+  const { isFinalPaper = false, externalAudioEl = null } = opts;
+  container.innerHTML = "";
+  container.classList.toggle("paper-card", isFinalPaper);
+
+  const bgCss = resolveCardBackground(cardData);
+  const darkPaper = isFinalPaper && isDarkColorValue(cardData.bgType, cardData.bgValue);
+  container.classList.toggle("is-dark-paper", darkPaper);
+  container.style.color = cardData.textColor || (darkPaper ? "#FFF7EE" : "#2A211C");
+
+  let targetParent = container;
+
+  if (isFinalPaper) {
+    container.style.background = "transparent";
+
+    const bgLayer = document.createElement("div");
+    bgLayer.className = "paper-sheet-bg";
+    bgLayer.setAttribute("aria-hidden", "true");
+    bgLayer.style.background = bgCss;
+
+    const grainLayer = document.createElement("div");
+    grainLayer.className = "paper-grain-layer";
+    grainLayer.setAttribute("aria-hidden", "true");
+
+    const foldsLayer = document.createElement("div");
+    foldsLayer.className = "paper-folds-layer";
+    foldsLayer.setAttribute("aria-hidden", "true");
+
+    const contentWrap = document.createElement("div");
+    contentWrap.className = "paper-content";
+
+    container.append(bgLayer, grainLayer, foldsLayer, contentWrap);
+    targetParent = contentWrap;
   } else {
-    container.style.background = cardData.bgValue || BG_PRESETS.parchment;
+    container.style.background = bgCss;
   }
 
   const fontCls =
@@ -124,18 +244,18 @@ function renderCardSurface(container, cardData, options = {}) {
     const toEl = document.createElement("div");
     toEl.className = "card-to";
     toEl.textContent = `For ${cardData.to}`;
-    container.appendChild(toEl);
+    targetParent.appendChild(toEl);
   }
 
   const hEl = document.createElement("h2");
   hEl.className = `card-heading ${fontCls}`;
   hEl.textContent = cardData.heading || "Thinking of you";
-  container.appendChild(hEl);
+  targetParent.appendChild(hEl);
 
   const msgEl = document.createElement("p");
   msgEl.className = `card-body ${fontCls}`;
   msgEl.textContent = cardData.message || "Your message will appear here.";
-  container.appendChild(msgEl);
+  targetParent.appendChild(msgEl);
 
   if (cardData.photos && cardData.photos.length) {
     const wrap = document.createElement("div");
@@ -149,7 +269,7 @@ function renderCardSurface(container, cardData, options = {}) {
       img.loading = "lazy";
       wrap.appendChild(img);
     });
-    container.appendChild(wrap);
+    targetParent.appendChild(wrap);
   }
 
   if (cardData.video) {
@@ -161,7 +281,7 @@ function renderCardSurface(container, cardData, options = {}) {
       vid.controls = true;
       vid.playsInline = true;
       vid.preload = "metadata";
-      container.appendChild(vid);
+      targetParent.appendChild(vid);
     }
   }
 
@@ -178,34 +298,33 @@ function renderCardSurface(container, cardData, options = {}) {
       for (let i = 0; i < 5; i++) bars.appendChild(document.createElement("span"));
       const lbl = document.createElement("strong");
       lbl.style.fontSize = "13px";
-      lbl.style.color = "#2A211C";
       lbl.textContent = "Voice note / Audio";
       row.append(bars, lbl);
 
-      // Reuse preloaded audio element during reveal so playback continues without restarting
-      const audioEl = options.audioEl || document.createElement("audio");
+      const audioEl = externalAudioEl || document.createElement("audio");
       audioEl.controls = true;
-      audioEl.preload = "auto";
-      audioEl.playsInline = true;
-      if (!audioEl.getAttribute("src")) audioEl.src = safeA;
+      if (!externalAudioEl) audioEl.src = safeA;
+
+      const tapHint = document.createElement("span");
+      tapHint.className = "audio-tap-hint hidden";
+      tapHint.textContent = "Tap anywhere on the card to play voice note";
+      if (state.audioAutoplayBlocked) tapHint.classList.remove("hidden");
 
       const syncBars = () => {
-        bars.classList.toggle("playing", !audioEl.paused && !audioEl.ended);
+        const playing = !audioEl.paused && !audioEl.ended;
+        bars.classList.toggle("playing", playing);
+        if (playing) {
+          state.audioAutoplayBlocked = false;
+          tapHint.classList.add("hidden");
+        }
       };
-      syncBars();
-      audioEl.addEventListener("play", () => {
-        lbl.textContent = "Voice note / Audio";
-        syncBars();
-      });
+      audioEl.addEventListener("play", syncBars);
       audioEl.addEventListener("pause", syncBars);
       audioEl.addEventListener("ended", syncBars);
+      syncBars();
 
-      aWrap.append(row, audioEl);
-      container.appendChild(aWrap);
-
-      if (typeof options.onAudioReady === "function") {
-        options.onAudioReady({ audioEl, labelEl: lbl });
-      }
+      aWrap.append(row, audioEl, tapHint);
+      targetParent.appendChild(aWrap);
     }
   }
 
@@ -213,23 +332,27 @@ function renderCardSurface(container, cardData, options = {}) {
     const fEl = document.createElement("div");
     fEl.className = "card-from";
     fEl.textContent = `— ${cardData.from}`;
-    container.appendChild(fEl);
+    targetParent.appendChild(fEl);
   }
 }
 
 function renderLivePreview() {
-  renderCardSurface($("live-card-preview"), {
-    to: $("in-to").value.trim(),
-    heading: $("in-heading").value.trim() || "Happy Birthday!",
-    message: $("in-message").value.trim() || "Write your message to preview it here.",
-    from: $("in-from").value.trim(),
-    font: state.font,
-    textColor: $("in-text-color").value,
-    bgType: state.bgType,
-    bgValue: state.bgValue,
-    bgImage: state.bgPreviewUrl,
-    photos: state.photos.map((p) => p.previewUrl)
-  });
+  renderCardSurface(
+    $("live-card-preview"),
+    {
+      to: $("in-to").value.trim(),
+      heading: $("in-heading").value.trim() || "Happy Birthday!",
+      message: $("in-message").value.trim() || "Write your message to preview it here.",
+      from: $("in-from").value.trim(),
+      font: state.font,
+      textColor: $("in-text-color").value,
+      bgType: state.bgType,
+      bgValue: state.bgValue,
+      bgImage: state.bgPreviewUrl,
+      photos: state.photos.map((p) => p.previewUrl)
+    },
+    { isFinalPaper: false }
+  );
 }
 
 /* ---------- Wrong-code client lockout ---------- */
@@ -255,52 +378,6 @@ function init() {
 
   $("creator-code-display").textContent = formatCode(state.code);
 
-  // Sync nebula mood pills & motion toggle
-  const currentMood = cosmos.getMood();
-  document.querySelectorAll(".mood-btn").forEach((btn) => {
-    btn.classList.toggle("is-active", btn.dataset.mood === currentMood);
-    btn.addEventListener("click", () => {
-      cosmos.setMood(btn.dataset.mood);
-      document.querySelectorAll(".mood-btn").forEach((b) =>
-        b.classList.toggle("is-active", b === btn)
-      );
-    });
-  });
-
-  const motionBtn = $("motion-toggle-btn");
-  const syncMotionLabel = () => {
-    const reduced = cosmos.getReducedMotion();
-    if (motionBtn) {
-      motionBtn.textContent = reduced ? "Motion: Reduced" : "Motion: On";
-      motionBtn.setAttribute("aria-pressed", String(reduced));
-    }
-    if (homeEnv) homeEnv.syncMotion();
-  };
-
-  if (motionBtn) {
-    motionBtn.addEventListener("click", () => {
-      cosmos.setReducedMotion(!cosmos.getReducedMotion());
-      syncMotionLabel();
-      showToast(cosmos.getReducedMotion() ? "Motion reduced" : "Paper light motion enabled");
-    });
-  }
-
-  // Locked front-facing 3D cosmic envelope on Home hero (cannot be unsealed without a valid code)
-  homeEnv = create3DEnvelope({
-    objectEl: $("home-env-obj"),
-    zoneEl: $("home-env-zone"),
-    sealEl: $("home-env-seal"),
-    sheenEl: $("home-env-sheen"),
-    spinBtn: $("home-env-spin-btn"),
-    cosmos,
-    locked: true,
-    onLockedClick: () => {
-      showView("unlock");
-      showToast("Enter the 12-digit code to unseal a card.");
-    }
-  });
-  syncMotionLabel();
-
   // Set default date bounds for custom expiry
   const tomorrow = new Date(Date.now() + 86400000).toISOString().split("T")[0];
   const maxDay = new Date(Date.now() + APP_CONFIG.limits.maxExpiryDays * 86400000)
@@ -310,7 +387,39 @@ function init() {
   $("in-expiry-date").max = maxDay;
   $("in-expiry-date").value = tomorrow;
 
-  // Navigation (top-right Enter Code button removed)
+  // Locked home 3D envelope (strictly sends user to 12-digit unlock view)
+  homeEnv = create3DEnvelope({
+    stage: $("home-env-widget"),
+    tiltWrap: $("home-env-tilt"),
+    body: $("home-env-body"),
+    sealBtn: $("home-wax-seal"),
+    lockedOnly: true,
+    motion: state.motionEnabled,
+    onLockedTap: () => showView("unlock")
+  });
+
+  // Cosmic dock controls
+  $("cosmic-dock").addEventListener("click", (e) => {
+    const moodBtn = e.target.closest("[data-mood]");
+    if (moodBtn) {
+      state.mood = moodBtn.dataset.mood;
+      savePref(MOOD_KEY, state.mood);
+      syncMoodUI();
+    }
+  });
+
+  const toggleMotion = () => {
+    state.motionEnabled = !state.motionEnabled;
+    savePref(MOTION_KEY, state.motionEnabled);
+    syncMotionUI();
+  };
+  $("btn-dock-motion").addEventListener("click", toggleMotion);
+  $("btn-home-motion").addEventListener("click", toggleMotion);
+
+  syncMoodUI();
+  syncMotionUI();
+
+  // Navigation
   $("btn-home").addEventListener("click", () => {
     history.replaceState(null, "", window.location.pathname);
     showView("home");
@@ -445,13 +554,15 @@ function init() {
   $("in-unlock-code").addEventListener("input", (e) => {
     e.target.value = formatCode(e.target.value);
   });
+  $("in-unlock-code").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleUnlock($("in-unlock-code").value);
+  });
   $("btn-unlock-submit").addEventListener("click", () => handleUnlock($("in-unlock-code").value));
 
   // Reveal toolbar
   $("btn-burst-hearts").addEventListener("click", (e) => {
     const rect = e.target.getBoundingClientRect();
     fx.burst(rect.left + rect.width / 2, rect.top, 36, "mixed");
-    cosmos.burst(rect.left + rect.width / 2, rect.top, 34);
   });
 
   // Report modal
@@ -666,7 +777,6 @@ async function handleSealCard() {
     );
     $("btn-whatsapp-share").href = `https://wa.me/?text=${waText}`;
 
-    // Local client-side QR code inside a high-contrast white box
     const qrBox = $("qr-container");
     qrBox.innerHTML = "";
     if (window.qrcode) {
@@ -681,7 +791,6 @@ async function handleSealCard() {
 
     showView("share");
     fx.burst(window.innerWidth / 2, window.innerHeight * 0.35, 36, "mixed");
-    cosmos.burst(window.innerWidth / 2, window.innerHeight * 0.35, 42);
   } catch (err) {
     showToast(err.message || "Failed to seal card.");
   } finally {
@@ -752,102 +861,54 @@ function startRevealStage(res) {
     $(id).classList.add("hidden")
   );
 
-  // Preload attached audio immediately so it starts cleanly with the reveal gesture
-  const safeAudioUrl = res.payload.audio
-    ? validateSafeMediaUrl(typeof res.payload.audio === "string" ? res.payload.audio : res.payload.audio.url)
-    : "";
-  const sharedAudio = safeAudioUrl ? document.createElement("audio") : null;
-  if (sharedAudio) {
-    sharedAudio.controls = true;
-    sharedAudio.preload = "auto";
-    sharedAudio.playsInline = true;
-    sharedAudio.src = safeAudioUrl;
-    sharedAudio.load();
+  // Preload voice note immediately after valid unlock for instant autoplay on unseal
+  stopActiveAudio();
+  if (res.payload.audio) {
+    const safeA = validateSafeMediaUrl(
+      typeof res.payload.audio === "string" ? res.payload.audio : res.payload.audio.url
+    );
+    if (safeA) {
+      const audioEl = document.createElement("audio");
+      audioEl.src = safeA;
+      audioEl.preload = "auto";
+      audioEl.controls = true;
+      audioEl.playsInline = true;
+      audioEl.load();
+      state.activeAudioEl = audioEl;
+    }
   }
 
-  let audioLabelEl = null;
-  let detachAutoplayFallback = null;
-  let playPending = false;
-
-  const clearAutoplayFallback = () => {
-    if (detachAutoplayFallback) {
-      detachAutoplayFallback();
-      detachAutoplayFallback = null;
+  const playActiveAudio = () => {
+    const audioEl = state.activeAudioEl;
+    if (!audioEl || !audioEl.paused) return;
+    const p = audioEl.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        state.audioAutoplayBlocked = false;
+      }).catch(() => {
+        state.audioAutoplayBlocked = true;
+        const hint = $("final-card").querySelector(".audio-tap-hint");
+        if (hint) hint.classList.remove("hidden");
+      });
     }
   };
 
-  const tryAutoPlayAudio = () => {
-    if (!sharedAudio || playPending || sharedAudio.ended || !sharedAudio.paused) return;
-
-    let playPromise;
-    try {
-      playPromise = sharedAudio.play();
-    } catch {
-      playPromise = null;
-    }
-
-    if (playPromise && typeof playPromise.then === "function") {
-      playPending = true;
-      playPromise
-        .then(() => {
-          playPending = false;
-          clearAutoplayFallback();
-          if (audioLabelEl) audioLabelEl.textContent = "Voice note / Audio";
-        })
-        .catch(() => {
-          playPending = false;
-          // If the browser blocks autoplay (e.g., delayed scratch reveal on Safari), unlock on next tap
-          if (audioLabelEl) audioLabelEl.textContent = "Voice note · Tap anywhere to play";
-          if (detachAutoplayFallback) return;
-
-          const revealView = $("view-reveal");
-          const onFirstTap = (e) => {
-            if (e.target && e.target.closest && e.target.closest("audio, video, #btn-home, #btn-report-card, #report-modal")) {
-              return;
-            }
-            clearAutoplayFallback();
-            sharedAudio.play().catch(() => {});
-          };
-          const onManualPlay = () => clearAutoplayFallback();
-
-          if (revealView) revealView.addEventListener("pointerdown", onFirstTap, { passive: true });
-          sharedAudio.addEventListener("play", onManualPlay, { once: true });
-          detachAutoplayFallback = () => {
-            if (revealView) revealView.removeEventListener("pointerdown", onFirstTap);
-            sharedAudio.removeEventListener("play", onManualPlay);
-          };
-        });
-    }
-  };
-
-  if (sharedAudio) {
-    state.cleanupFns.push(() => {
-      clearAutoplayFallback();
-      sharedAudio.pause();
-      sharedAudio.currentTime = 0;
-    });
-  }
-
-  let revEnv = null;
-
+  let revealed = false;
   const completeReveal = () => {
-    if (revEnv) {
-      revEnv.destroy();
-      revEnv = null;
-    }
+    if (revealed) return;
+    revealed = true;
     $("reveal-stage").classList.add("hidden");
     $("revealed-wrap").classList.remove("hidden");
 
     const finalCard = $("final-card");
+    const finalWrap = $("final-card-wrap");
     renderCardSurface(finalCard, res.payload, {
-      audioEl: sharedAudio,
-      onAudioReady: ({ labelEl }) => {
-        audioLabelEl = labelEl;
-      }
+      isFinalPaper: true,
+      externalAudioEl: state.activeAudioEl
     });
 
-    // Start audio right on card reveal (or continue seamlessly if started on wax seal tap)
-    tryAutoPlayAudio();
+    // If not already playing (e.g., scratch/ribbon reveal), start now
+    playActiveAudio();
 
     $("meta-views").textContent = `${res.viewsLeft} open${res.viewsLeft === 1 ? "" : "s"} left`;
     const hoursLeft = Math.max(0, Math.round((res.expiresAtMs - Date.now()) / 3600000));
@@ -855,19 +916,18 @@ function startRevealStage(res) {
       hoursLeft >= 48 ? `Expires in ${Math.round(hoursLeft / 24)}d` : `Expires in ${hoursLeft}h`;
 
     fx.burst(window.innerWidth / 2, window.innerHeight * 0.35, 48, "mixed");
-    cosmos.burst(window.innerWidth / 2, window.innerHeight * 0.35, 52);
 
     const onCardTap = (e) => {
+      if (state.audioAutoplayBlocked) playActiveAudio();
       if (e.target.closest("audio, video, button")) return;
       fx.burst(e.clientX, e.clientY, 18, "sparkles");
     };
     finalCard.addEventListener("click", onCardTap);
 
-    const offParallax = attachCardParallax(finalCard);
-    const offShake = attachShakeBurst(() => {
-      fx.burst(window.innerWidth / 2, window.innerHeight * 0.3, 30, "hearts");
-      cosmos.burst(window.innerWidth / 2, window.innerHeight * 0.3, 28);
-    });
+    const offParallax = attachCardParallax(finalWrap);
+    const offShake = attachShakeBurst(() =>
+      fx.burst(window.innerWidth / 2, window.innerHeight * 0.3, 30, "hearts")
+    );
     state.cleanupFns.push(
       () => finalCard.removeEventListener("click", onCardTap),
       offParallax,
@@ -890,35 +950,32 @@ function startRevealStage(res) {
       }
     };
   } else {
-    // Post-unlock front-facing 3D cosmic envelope: click/tap wax seal -> card slides out in front -> Open Full Card
     $("envelope-widget").classList.remove("hidden");
-    $("rev-env-eyebrow").textContent = res.payload.to ? `For ${res.payload.to}` : "Encrypted · For You";
-    $("rev-env-title").textContent = res.payload.heading || "Your Private Card";
-    $("rev-env-sub").textContent = "Tap below to reveal your full message & media.";
+    $("rev-letter-to").textContent = res.payload.to ? `For ${res.payload.to}` : "For You";
+    $("rev-letter-heading").textContent = res.payload.heading || "A Private Note";
+    $("rev-letter-from").textContent = res.payload.from ? `— ${res.payload.from}` : "";
+    $("rev-env-hint").classList.remove("hidden");
+    $("rev-open-full-btn").classList.add("hidden");
 
+    if (revEnv) revEnv.destroy();
     revEnv = create3DEnvelope({
-      objectEl: $("rev-env-obj"),
-      zoneEl: $("rev-env-zone"),
-      sealEl: $("rev-env-seal"),
-      innerCardEl: $("rev-env-card"),
-      ctaEl: $("rev-env-cta"),
-      sheenEl: $("rev-env-sheen"),
-      unsealBtn: $("rev-env-unseal-btn"),
-      readBtn: $("rev-env-read-btn"),
-      spinBtn: $("rev-env-spin-btn"),
-      cosmos,
-      onOpen: tryAutoPlayAudio,
-      onCtaClick: completeReveal,
-      initialAutoSpin: true
+      stage: $("envelope-widget"),
+      tiltWrap: $("rev-env-tilt"),
+      body: $("env-drag-area"),
+      sealBtn: $("btn-wax-seal"),
+      letterEl: $("rev-env-letter"),
+      openFullBtn: $("rev-open-full-btn"),
+      lockedOnly: false,
+      motion: state.motionEnabled,
+      onOpen: () => {
+        $("rev-env-hint").classList.add("hidden");
+        const rect = $("env-drag-area").getBoundingClientRect();
+        fx.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 30, "hearts");
+        playActiveAudio();
+      },
+      onCompleteReveal: completeReveal
     });
-    revEnv.resetInstant();
-
-    state.cleanupFns.push(() => {
-      if (revEnv) {
-        revEnv.destroy();
-        revEnv = null;
-      }
-    });
+    revEnv.reset();
   }
 }
 
