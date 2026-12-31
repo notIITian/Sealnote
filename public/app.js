@@ -100,7 +100,7 @@ function getExpiryDateMs() {
 }
 
 /* ---------- Card DOM Renderer (textContent-only -> XSS-safe) ---------- */
-function renderCardSurface(container, cardData) {
+function renderCardSurface(container, cardData, options = {}) {
   container.innerHTML = "";
   container.style.color = cardData.textColor || "#2A211C";
 
@@ -182,15 +182,30 @@ function renderCardSurface(container, cardData) {
       lbl.textContent = "Voice note / Audio";
       row.append(bars, lbl);
 
-      const audioEl = document.createElement("audio");
+      // Reuse preloaded audio element during reveal so playback continues without restarting
+      const audioEl = options.audioEl || document.createElement("audio");
       audioEl.controls = true;
-      audioEl.src = safeA;
-      audioEl.addEventListener("play", () => bars.classList.add("playing"));
-      audioEl.addEventListener("pause", () => bars.classList.remove("playing"));
-      audioEl.addEventListener("ended", () => bars.classList.remove("playing"));
+      audioEl.preload = "auto";
+      audioEl.playsInline = true;
+      if (!audioEl.getAttribute("src")) audioEl.src = safeA;
+
+      const syncBars = () => {
+        bars.classList.toggle("playing", !audioEl.paused && !audioEl.ended);
+      };
+      syncBars();
+      audioEl.addEventListener("play", () => {
+        lbl.textContent = "Voice note / Audio";
+        syncBars();
+      });
+      audioEl.addEventListener("pause", syncBars);
+      audioEl.addEventListener("ended", syncBars);
 
       aWrap.append(row, audioEl);
       container.appendChild(aWrap);
+
+      if (typeof options.onAudioReady === "function") {
+        options.onAudioReady({ audioEl, labelEl: lbl });
+      }
     }
   }
 
@@ -266,7 +281,7 @@ function init() {
     motionBtn.addEventListener("click", () => {
       cosmos.setReducedMotion(!cosmos.getReducedMotion());
       syncMotionLabel();
-      showToast(cosmos.getReducedMotion() ? "Motion reduced" : "Cosmic motion enabled");
+      showToast(cosmos.getReducedMotion() ? "Motion reduced" : "Paper light motion enabled");
     });
   }
 
@@ -737,6 +752,82 @@ function startRevealStage(res) {
     $(id).classList.add("hidden")
   );
 
+  // Preload attached audio immediately so it starts cleanly with the reveal gesture
+  const safeAudioUrl = res.payload.audio
+    ? validateSafeMediaUrl(typeof res.payload.audio === "string" ? res.payload.audio : res.payload.audio.url)
+    : "";
+  const sharedAudio = safeAudioUrl ? document.createElement("audio") : null;
+  if (sharedAudio) {
+    sharedAudio.controls = true;
+    sharedAudio.preload = "auto";
+    sharedAudio.playsInline = true;
+    sharedAudio.src = safeAudioUrl;
+    sharedAudio.load();
+  }
+
+  let audioLabelEl = null;
+  let detachAutoplayFallback = null;
+  let playPending = false;
+
+  const clearAutoplayFallback = () => {
+    if (detachAutoplayFallback) {
+      detachAutoplayFallback();
+      detachAutoplayFallback = null;
+    }
+  };
+
+  const tryAutoPlayAudio = () => {
+    if (!sharedAudio || playPending || sharedAudio.ended || !sharedAudio.paused) return;
+
+    let playPromise;
+    try {
+      playPromise = sharedAudio.play();
+    } catch {
+      playPromise = null;
+    }
+
+    if (playPromise && typeof playPromise.then === "function") {
+      playPending = true;
+      playPromise
+        .then(() => {
+          playPending = false;
+          clearAutoplayFallback();
+          if (audioLabelEl) audioLabelEl.textContent = "Voice note / Audio";
+        })
+        .catch(() => {
+          playPending = false;
+          // If the browser blocks autoplay (e.g., delayed scratch reveal on Safari), unlock on next tap
+          if (audioLabelEl) audioLabelEl.textContent = "Voice note · Tap anywhere to play";
+          if (detachAutoplayFallback) return;
+
+          const revealView = $("view-reveal");
+          const onFirstTap = (e) => {
+            if (e.target && e.target.closest && e.target.closest("audio, video, #btn-home, #btn-report-card, #report-modal")) {
+              return;
+            }
+            clearAutoplayFallback();
+            sharedAudio.play().catch(() => {});
+          };
+          const onManualPlay = () => clearAutoplayFallback();
+
+          if (revealView) revealView.addEventListener("pointerdown", onFirstTap, { passive: true });
+          sharedAudio.addEventListener("play", onManualPlay, { once: true });
+          detachAutoplayFallback = () => {
+            if (revealView) revealView.removeEventListener("pointerdown", onFirstTap);
+            sharedAudio.removeEventListener("play", onManualPlay);
+          };
+        });
+    }
+  };
+
+  if (sharedAudio) {
+    state.cleanupFns.push(() => {
+      clearAutoplayFallback();
+      sharedAudio.pause();
+      sharedAudio.currentTime = 0;
+    });
+  }
+
   let revEnv = null;
 
   const completeReveal = () => {
@@ -748,7 +839,15 @@ function startRevealStage(res) {
     $("revealed-wrap").classList.remove("hidden");
 
     const finalCard = $("final-card");
-    renderCardSurface(finalCard, res.payload);
+    renderCardSurface(finalCard, res.payload, {
+      audioEl: sharedAudio,
+      onAudioReady: ({ labelEl }) => {
+        audioLabelEl = labelEl;
+      }
+    });
+
+    // Start audio right on card reveal (or continue seamlessly if started on wax seal tap)
+    tryAutoPlayAudio();
 
     $("meta-views").textContent = `${res.viewsLeft} open${res.viewsLeft === 1 ? "" : "s"} left`;
     const hoursLeft = Math.max(0, Math.round((res.expiresAtMs - Date.now()) / 3600000));
@@ -808,6 +907,7 @@ function startRevealStage(res) {
       readBtn: $("rev-env-read-btn"),
       spinBtn: $("rev-env-spin-btn"),
       cosmos,
+      onOpen: tryAutoPlayAudio,
       onCtaClick: completeReveal,
       initialAutoSpin: true
     });
