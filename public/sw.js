@@ -1,4 +1,4 @@
-const CACHE = "sealnote-shell-v6";
+const CACHE = "sealnote-shell-v7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,7 +8,8 @@ const ASSETS = [
   "./crypto.js",
   "./cloudinary.js",
   "./firebase-client.js",
-  "./effects.js"
+  "./effects.js",
+  "./manifest.webmanifest"
 ];
 
 self.addEventListener("install", (e) => {
@@ -25,13 +26,13 @@ self.addEventListener("activate", (e) => {
   self.clients.claim();
 });
 
-// Network-first for same-origin files so deploys show up immediately, offline cache as fallback
+// Network-first so deploys never serve mismatched old/new files
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.location.origin)) return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        if (res && res.status === 200) {
+        if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
         }
