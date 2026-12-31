@@ -272,18 +272,18 @@ function init() {
 
   // Front-facing 3D cosmic envelope on Home hero (click/tap only, zero swipe)
   homeEnv = create3DEnvelope({
+  // Locked front-facing 3D cosmic envelope on Home hero (cannot be unsealed without a valid code)
+  homeEnv = create3DEnvelope({
     objectEl: $("home-env-obj"),
     zoneEl: $("home-env-zone"),
     sealEl: $("home-env-seal"),
-    innerCardEl: $("home-env-card"),
-    ctaEl: $("home-env-cta"),
     sheenEl: $("home-env-sheen"),
-    unsealBtn: $("home-env-unseal-btn"),
     spinBtn: $("home-env-spin-btn"),
     cosmos,
-    onCtaClick: () => {
-      setCreateStep(1);
-      showView("create");
+    locked: true,
+    onLockedClick: () => {
+      showView("unlock");
+      showToast("Enter the 12-digit code to unseal a card.");
     }
   });
   syncMotionLabel();
