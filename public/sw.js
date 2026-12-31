@@ -1,4 +1,4 @@
-const CACHE = "sealnote-shell-v2";
+const CACHE = "sealnote-shell-v3";
 const ASSETS = [
   "./",
   "./index.html",
