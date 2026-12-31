@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d061f" />
+  <meta name="theme-color" content="#f6f0e4" />
   <meta name="description" content="Private, link-only digital greeting cards with photos, video, voice notes, 12-digit code protection, open limits, and expiry." />
   <title>SealNote — Private Multimedia Greeting Cards</title>
-  <!-- Inline SVG favicon eliminates the /favicon.ico 404 console error -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23e04098'/%3E%3Cstop offset='1' stop-color='%238b3dff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E" />
+  <!-- Inline SVG favicon styled as a classic crimson wax seal -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='32%25' cy='28%25' r='70%25'%3E%3Cstop stop-color='%23c84b59'/%3E%3Cstop offset='1' stop-color='%237a1d2b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff8f4'%3ES%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -67,26 +67,26 @@
                           <rect x="0" y="0" width="400" height="260" rx="20" ry="20" />
                         </clipPath>
                         <linearGradient id="homePocketSideL" x1="0" y1="0" x2="1" y2="1">
-                          <stop offset="0%" stop-color="#351b62" />
-                          <stop offset="100%" stop-color="#190d32" />
+                          <stop offset="0%" style="stop-color: var(--env-side-l1, #e5d5bc);" />
+                          <stop offset="100%" style="stop-color: var(--env-side-l2, #cbb494);" />
                         </linearGradient>
                         <linearGradient id="homePocketSideR" x1="1" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#31195a" />
-                          <stop offset="100%" stop-color="#170c2e" />
+                          <stop offset="0%" style="stop-color: var(--env-side-r1, #e1d0b5);" />
+                          <stop offset="100%" style="stop-color: var(--env-side-r2, #c6ae8d);" />
                         </linearGradient>
                         <linearGradient id="homePocketBot" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#48257d" />
-                          <stop offset="100%" stop-color="#1e0f3a" />
+                          <stop offset="0%" style="stop-color: var(--env-bot-1, #eadbc4);" />
+                          <stop offset="100%" style="stop-color: var(--env-bot-2, #d2bc9c);" />
                         </linearGradient>
                       </defs>
                       <g clip-path="url(#homePocketClip)">
                         <polygon points="0,0 208,142 0,260" fill="url(#homePocketSideL)" />
                         <polygon points="400,0 192,142 400,260" fill="url(#homePocketSideR)" />
                         <polygon points="0,260 200,118 400,260" fill="url(#homePocketBot)" />
-                        <path d="M 0,260 L 200,118 L 400,260" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
-                        <path d="M 0,0 L 200,136 L 400,0" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        <path d="M 0,260 L 200,118 L 400,260" fill="none" stroke="rgba(72,48,28,0.18)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                        <path d="M 0,0 L 200,136 L 400,0" fill="none" stroke="rgba(72,48,28,0.1)" stroke-width="1" vector-effect="non-scaling-stroke" />
                       </g>
-                      <rect x="0.75" y="0.75" width="398.5" height="258.5" rx="20" ry="20" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                      <rect x="0.75" y="0.75" width="398.5" height="258.5" rx="20" ry="20" fill="none" stroke="rgba(72,48,28,0.18)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
                     </svg>
                     <div class="env-pocket-sheen" id="home-env-sheen"></div>
                   </div>
@@ -97,25 +97,25 @@
                       <svg class="env-flap-svg" viewBox="0 0 400 151" preserveAspectRatio="none">
                         <defs>
                           <linearGradient id="homeFlapOuterGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#5d309e" />
-                            <stop offset="100%" stop-color="#28124b" />
+                            <stop offset="0%" style="stop-color: var(--env-flap-1, #f0e3cf);" />
+                            <stop offset="100%" style="stop-color: var(--env-flap-2, #d6c1a2);" />
                           </linearGradient>
                           <radialGradient id="homeFlapSpec" cx="50%" cy="22%" r="60%">
-                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2" />
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32" />
                             <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
                           </radialGradient>
                         </defs>
                         <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#homeFlapOuterGrad)" />
                         <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#homeFlapSpec)" />
-                        <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                        <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="none" stroke="rgba(72,48,28,0.22)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
                       </svg>
                     </div>
                     <div class="env-flap-inner">
                       <svg class="env-flap-svg" viewBox="0 0 400 151" preserveAspectRatio="none">
                         <defs>
                           <linearGradient id="homeFlapInnerGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#8b2d6f" />
-                            <stop offset="100%" stop-color="#351660" />
+                            <stop offset="0%" style="stop-color: var(--env-flap-in1, #8f3142);" />
+                            <stop offset="100%" style="stop-color: var(--env-flap-in2, #4d1722);" />
                           </linearGradient>
                         </defs>
                         <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#homeFlapInnerGrad)" />
@@ -429,32 +429,64 @@
                       <svg class="env-pocket-svg" viewBox="0 0 400 260" preserveAspectRatio="none">
                         <defs>
                           <clipPath id="revPocketClip">
-                            <rect x="0" y="0" width="400" height="260" rx="20" ry="20" />
-                          </clipPath>
-                          <linearGradient id="revPocketSideL" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#351b62" />
-                            <stop offset="100%" stop-color="#190d32" />
+                          <rect x="0" y="0" width="400" height="260" rx="20" ry="20" />
+                        </clipPath>
+                        <linearGradient id="revPocketSideL" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" style="stop-color: var(--env-side-l1, #e5d5bc);" />
+                          <stop offset="100%" style="stop-color: var(--env-side-l2, #cbb494);" />
+                        </linearGradient>
+                        <linearGradient id="revPocketSideR" x1="1" y1="0" x2="0" y2="1">
+                          <stop offset="0%" style="stop-color: var(--env-side-r1, #e1d0b5);" />
+                          <stop offset="100%" style="stop-color: var(--env-side-r2, #c6ae8d);" />
+                        </linearGradient>
+                        <linearGradient id="revPocketBot" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" style="stop-color: var(--env-bot-1, #eadbc4);" />
+                          <stop offset="100%" style="stop-color: var(--env-bot-2, #d2bc9c);" />
+                        </linearGradient>
+                      </defs>
+                      <g clip-path="url(#revPocketClip)">
+                        <polygon points="0,0 208,142 0,260" fill="url(#revPocketSideL)" />
+                        <polygon points="400,0 192,142 400,260" fill="url(#revPocketSideR)" />
+                        <polygon points="0,260 200,118 400,260" fill="url(#revPocketBot)" />
+                        <path d="M 0,260 L 200,118 L 400,260" fill="none" stroke="rgba(72,48,28,0.18)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                        <path d="M 0,0 L 200,136 L 400,0" fill="none" stroke="rgba(72,48,28,0.1)" stroke-width="1" vector-effect="non-scaling-stroke" />
+                      </g>
+                      <rect x="0.75" y="0.75" width="398.5" height="258.5" rx="20" ry="20" fill="none" stroke="rgba(72,48,28,0.18)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                    </svg>
+                    <div class="env-pocket-sheen" id="rev-env-sheen"></div>
+                  </div>
+
+                  <!-- 100% opaque rounded-corner hinged top flap SVG -->
+                  <div class="env-flap-hinge" aria-hidden="true">
+                    <div class="env-flap-outer">
+                      <svg class="env-flap-svg" viewBox="0 0 400 151" preserveAspectRatio="none">
+                        <defs>
+                          <linearGradient id="revFlapOuterGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" style="stop-color: var(--env-flap-1, #f0e3cf);" />
+                            <stop offset="100%" style="stop-color: var(--env-flap-2, #d6c1a2);" />
                           </linearGradient>
-                          <linearGradient id="revPocketSideR" x1="1" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#31195a" />
-                            <stop offset="100%" stop-color="#170c2e" />
-                          </linearGradient>
-                          <linearGradient id="revPocketBot" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#48257d" />
-                            <stop offset="100%" stop-color="#1e0f3a" />
+                          <radialGradient id="revFlapSpec" cx="50%" cy="22%" r="60%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32" />
+                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                          </radialGradient>
+                        </defs>
+                        <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#revFlapOuterGrad)" />
+                        <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#revFlapSpec)" />
+                        <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="none" stroke="rgba(72,48,28,0.22)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                      </svg>
+                    </div>
+                    <div class="env-flap-inner">
+                      <svg class="env-flap-svg" viewBox="0 0 400 151" preserveAspectRatio="none">
+                        <defs>
+                          <linearGradient id="revFlapInnerGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" style="stop-color: var(--env-flap-in1, #8f3142);" />
+                            <stop offset="100%" style="stop-color: var(--env-flap-in2, #4d1722);" />
                           </linearGradient>
                         </defs>
-                        <g clip-path="url(#revPocketClip)">
-                          <polygon points="0,0 208,142 0,260" fill="url(#revPocketSideL)" />
-                          <polygon points="400,0 192,142 400,260" fill="url(#revPocketSideR)" />
-                          <polygon points="0,260 200,118 400,260" fill="url(#revPocketBot)" />
-                          <path d="M 0,260 L 200,118 L 400,260" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
-                          <path d="M 0,0 L 200,136 L 400,0" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" vector-effect="non-scaling-stroke" />
-                        </g>
-                        <rect x="0.75" y="0.75" width="398.5" height="258.5" rx="20" ry="20" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+                        <path d="M 0,20 Q 0,0 20,0 L 380,0 Q 400,0 400,20 L 210,145 Q 200,151 190,145 Z" fill="url(#revFlapInnerGrad)" />
                       </svg>
-                      <div class="env-pocket-sheen" id="rev-env-sheen"></div>
                     </div>
+                  </div>
 
                     <!-- 100% opaque rounded-corner hinged top flap SVG -->
                     <div class="env-flap-hinge" aria-hidden="true">
@@ -563,19 +595,19 @@
       </section>
     </main>
 
-    <!-- Live Cosmic Nebula Mood & Motion Controls -->
-    <nav class="controls-dock" aria-label="Cosmic background controls">
+    <!-- Live Paper Stock & Motion Controls -->
+    <nav class="controls-dock" aria-label="Paper texture controls">
       <button type="button" class="mood-btn is-active" data-mood="rose">
-        <span class="mood-swatch" style="background: linear-gradient(135deg, #e04098, #8b3dff);"></span>
-        Deep Rose
+        <span class="mood-swatch" style="background: linear-gradient(135deg, #fcf9f2, #e5d5bc);"></span>
+        Cotton Cream
       </button>
       <button type="button" class="mood-btn" data-mood="violet">
-        <span class="mood-swatch" style="background: linear-gradient(135deg, #a855f7, #6366f1);"></span>
-        Cosmic Violet
+        <span class="mood-swatch" style="background: linear-gradient(135deg, #f5ebd5, #d4bc96);"></span>
+        Aged Parchment
       </button>
       <button type="button" class="mood-btn" data-mood="cyan">
-        <span class="mood-swatch" style="background: linear-gradient(135deg, #22d3ee, #34d399);"></span>
-        Aurora Cyan
+        <span class="mood-swatch" style="background: linear-gradient(135deg, #f7f9fa, #c8d5dc);"></span>
+        Mist Linen
       </button>
       <button type="button" class="motion-btn" id="motion-toggle-btn" aria-pressed="false">
         Motion: On
