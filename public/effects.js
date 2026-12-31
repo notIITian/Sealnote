@@ -441,6 +441,8 @@ export function create3DEnvelope({
   spinBtn,
   cosmos,
   onCtaClick,
+  locked = false,
+  onLockedClick = null,
   initialAutoSpin = true
 }) {
   let autoSpin = initialAutoSpin;
@@ -456,24 +458,33 @@ export function create3DEnvelope({
 
   function syncUI() {
     const reduced = cosmos ? cosmos.getReducedMotion() : false;
-    if (zoneEl) zoneEl.classList.toggle("is-open", isOpen);
+    if (zoneEl) zoneEl.classList.toggle("is-open", !locked && isOpen);
     if (unsealBtn) unsealBtn.textContent = isOpen ? "Reseal Envelope" : "Tap Seal to Unseal";
-    if (readBtn) readBtn.classList.toggle("is-hidden", !isOpen);
+    if (readBtn) readBtn.classList.toggle("is-hidden", locked || !isOpen);
     if (spinBtn) {
       const spinActive = autoSpin && !reduced && !isOpen && !isClosing;
       spinBtn.textContent = spinActive ? "3D Motion: On" : "3D Motion: Off";
       spinBtn.setAttribute("aria-pressed", String(autoSpin));
     }
-    if (innerCardEl) innerCardEl.setAttribute("tabindex", isOpen ? "0" : "-1");
+    if (innerCardEl) innerCardEl.setAttribute("tabindex", !locked && isOpen ? "0" : "-1");
     if (objectEl) {
+      objectEl.classList.toggle("is-locked", locked);
       objectEl.setAttribute(
         "aria-label",
-        isOpen ? "Open envelope with greeting card" : "Tap to unseal the 3D envelope"
+        locked
+          ? "Sealed envelope — enter a 12-digit code to open"
+          : isOpen
+            ? "Open envelope with greeting card"
+            : "Tap to unseal the 3D envelope"
       );
     }
   }
 
   function open() {
+    if (locked) {
+      if (typeof onLockedClick === "function") onLockedClick();
+      return;
+    }
     if (!objectEl || isOpen) return;
     clearTimeout(animTimer);
     isClosing = false;
@@ -489,6 +500,7 @@ export function create3DEnvelope({
   }
 
   function reseal() {
+    if (locked) return;
     if (!objectEl || (!isOpen && !isClosing)) return;
     clearTimeout(animTimer);
     const reduced = cosmos ? cosmos.getReducedMotion() : false;
@@ -518,6 +530,10 @@ export function create3DEnvelope({
   }
 
   function toggle() {
+    if (locked) {
+      if (typeof onLockedClick === "function") onLockedClick();
+      return;
+    }
     if (isOpen) reseal();
     else open();
   }
@@ -591,9 +607,25 @@ export function create3DEnvelope({
     open();
   };
   const onCardClick = (e) => {
-    if (!isOpen) return;
+    if (locked || !isOpen) return;
     e.stopPropagation();
     if (typeof onCtaClick === "function") onCtaClick();
+  };
+  const onCardKey = (e) => {
+    if (locked || !isOpen) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof onCtaClick === "function") onCtaClick();
+    }
+  };
+  const onCta = (e) => {
+    if (locked) return;
+    e.stopPropagation();
+    if (typeof onCtaClick === "function") onCtaClick();
+  };
+  const onRead = () => {
+    if (!locked && typeof onCtaClick === "function") onCtaClick();
   };
   const onCardKey = (e) => {
     if (!isOpen) return;
