@@ -3,370 +3,498 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#8B2E2E" />
+  <meta name="theme-color" content="#0d061f" />
   <meta name="description" content="Private, link-only digital greeting cards with photos, video, voice notes, 12-digit code protection, open limits, and expiry." />
   <title>SealNote — Private Multimedia Greeting Cards</title>
+  <!-- Inline SVG favicon eliminates the /favicon.ico 404 console error -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23e04098'/%3E%3Cstop offset='1' stop-color='%238b3dff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <!-- Local client-side QR generator (never leaks codes to external QR servers) -->
   <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
 <body>
+  <!-- GPU-Accelerated Cosmic Galaxy Nebula Background Layer -->
+  <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
+  <div class="cosmos-vignette" aria-hidden="true"></div>
+
+  <!-- Foreground Celebration Particle Layer (hearts, sparkles, confetti) -->
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
-  <!-- Subtle demo banner shown only before config.js keys are entered -->
-  <div id="demo-banner" class="demo-banner hidden">
-    Local Test Mode — Add Firebase &amp; Cloudinary keys in <code>config.js</code> before publishing.
-  </div>
+  <!-- Main Foreground Shell sitting cleanly above the nebula canvas -->
+  <div class="page-shell">
+    <!-- Subtle demo banner shown only before config.js keys are entered -->
+    <div id="demo-banner" class="demo-banner hidden">
+      Local Test Mode — Add Firebase &amp; Cloudinary keys in <code>config.js</code> before publishing.
+    </div>
 
-  <header class="topbar">
-    <button class="brand" id="btn-home" type="button" aria-label="Go home">
-      <span class="brand-seal">S</span>
-      <span>SealNote</span>
-    </button>
-    <button class="btn-ghost-sm" id="btn-nav-open" type="button">Enter Code</button>
-  </header>
+    <!-- Minimal Top Navigation Bar (left brand only; top-right Enter Code button removed) -->
+    <header class="topbar">
+      <button class="brand" id="btn-home" type="button" aria-label="Go home">
+        <span class="brand-seal">S</span>
+        <span>SealNote</span>
+      </button>
+    </header>
 
-  <main class="shell">
-    <!-- ============ VIEW: HOME ============ -->
-    <section id="view-home" class="view">
-      <div class="hero">
-        <div class="hero-envelope" aria-hidden="true">
-          <div class="env-mini-flap"></div>
-          <div class="env-mini-seal">❤</div>
-        </div>
-        <h1>Send a card only<br /><em>they</em> can open.</h1>
-        <p class="hero-sub">
-          Craft a private greeting with photos, video clips, and voice notes—locked with a 12-digit code, view limits, and expiry.
-        </p>
-        <div class="hero-actions">
-          <button id="btn-start-create" class="btn-primary" type="button">Create a Private Card</button>
-          <button id="btn-start-unlock" class="btn-secondary" type="button">Open with 12-Digit Code</button>
-        </div>
-        <div class="trust-row">
-          <span>Encrypted payload</span>
-          <span>Link-only</span>
-          <span>Open limits</span>
-          <span>Auto-expires</span>
-        </div>
-      </div>
-    </section>
+    <main class="shell">
+      <!-- ============ VIEW: HOME ============ -->
+      <section id="view-home" class="view">
+        <div class="hero">
+          <!-- Interactive Front-Facing 3D Cosmic Envelope (no backside flip, no swipe) -->
+          <div class="env-stage-wrap">
+            <div class="env-orbit-zone" id="home-env-zone">
+              <div class="env-orbit-ring" aria-hidden="true"></div>
+              <div class="env-floor-glow" aria-hidden="true"></div>
 
-    <!-- ============ VIEW: CREATOR WIZARD ============ -->
-    <section id="view-create" class="view hidden">
-      <div class="wizard-head">
-        <button id="btn-create-back" class="icon-btn" type="button" aria-label="Back">←</button>
-        <div class="step-dots" aria-label="Creation progress">
-          <span class="dot active" data-dot="1"></span>
-          <span class="dot" data-dot="2"></span>
-          <span class="dot" data-dot="3"></span>
-        </div>
-        <span id="wizard-step-label" class="muted-sm">Step 1/3</span>
-      </div>
+              <div class="env-3d-object" id="home-env-obj" role="button" tabindex="0" aria-label="Tap to unseal the 3D envelope preview">
+                <div class="env-core" aria-hidden="true"></div>
+                <div class="env-edge env-edge-left" aria-hidden="true"></div>
+                <div class="env-edge env-edge-right" aria-hidden="true"></div>
+                <div class="env-edge env-edge-top" aria-hidden="true"></div>
+                <div class="env-edge env-edge-bottom" aria-hidden="true"></div>
 
-      <!-- STEP 1: Design & Message -->
-      <div id="create-step-1" class="card-panel">
-        <h2>Write &amp; style your card</h2>
-        <label class="field">
-          <span>Recipient name</span>
-          <input id="in-to" type="text" maxlength="50" placeholder="e.g., Ananya" />
-        </label>
-        <label class="field">
-          <span>Greeting heading *</span>
-          <input id="in-heading" type="text" maxlength="80" placeholder="e.g., Happy Birthday!" />
-        </label>
-        <label class="field">
-          <span>Your message *</span>
-          <textarea id="in-message" rows="4" maxlength="2500" placeholder="Write something heartfelt..."></textarea>
-        </label>
-        <label class="field">
-          <span>From (optional)</span>
-          <input id="in-from" type="text" maxlength="50" placeholder="e.g., Rohan" />
-        </label>
+                <div class="env-face-front">
+                  <div class="env-lining"></div>
 
-        <div class="field">
-          <span>Message font</span>
-          <div class="chip-row" id="font-picker">
-            <button type="button" class="chip active" data-font="serif">Serif</button>
-            <button type="button" class="chip" data-font="hand">Handwritten</button>
-            <button type="button" class="chip" data-font="sans">Clean Sans</button>
+                  <!-- Emerging card slides straight out of the pocket & floats in front -->
+                  <div class="env-inner-card" id="home-env-card" role="button" tabindex="-1" aria-label="Create your private card">
+                    <span class="env-mini-accent" aria-hidden="true"></span>
+                    <span class="env-mini-eyebrow">Encrypted &middot; Link-Only</span>
+                    <span class="env-mini-title">A Private Note</span>
+                    <span class="env-mini-sub">Seal photos, video, and voice notes behind a 12-digit code.</span>
+                    <button type="button" class="env-mini-cta" id="home-env-cta">Create a Card &rarr;</button>
+                  </div>
+
+                  <div class="env-pocket" aria-hidden="true">
+                    <div class="env-fold-left"></div>
+                    <div class="env-fold-right"></div>
+                    <div class="env-fold-bottom"></div>
+                    <div class="env-pocket-sheen" id="home-env-sheen"></div>
+                  </div>
+
+                  <div class="env-flap-hinge" aria-hidden="true">
+                    <div class="env-flap-outer"></div>
+                    <div class="env-flap-inner"></div>
+                  </div>
+
+                  <button type="button" class="env-wax-seal" id="home-env-seal" aria-label="Break wax seal">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="env-face-back" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="env-actions-row">
+              <button type="button" class="env-chip-btn is-primary" id="home-env-unseal-btn">Tap Seal to Unseal</button>
+              <button type="button" class="env-chip-btn" id="home-env-spin-btn" aria-pressed="true">3D Motion: On</button>
+            </div>
+          </div>
+
+          <h1>Send a card only<br /><em>they</em> can open.</h1>
+          <p class="hero-sub">
+            Craft a private greeting with photos, video clips, and voice notes—locked with a 12-digit code, view limits, and expiry.
+          </p>
+          <div class="hero-actions">
+            <button id="btn-start-create" class="btn-primary" type="button">Create a Private Card</button>
+            <button id="btn-start-unlock" class="btn-secondary" type="button">Open with 12-Digit Code</button>
+          </div>
+          <div class="trust-row">
+            <span>Encrypted payload</span>
+            <span>Link-only</span>
+            <span>Open limits</span>
+            <span>Auto-expires</span>
           </div>
         </div>
+      </section>
 
-        <div class="field-split">
-          <label class="field">
-            <span>Text color</span>
-            <input id="in-text-color" type="color" value="#2A211C" />
-          </label>
-          <label class="field">
-            <span>Reveal animation</span>
-            <select id="in-reveal">
-              <option value="envelope">3D Envelope &amp; Seal</option>
-              <option value="scratch">Gold Scratch-Off Foil</option>
-              <option value="ribbon">Ribbon Pull</option>
-            </select>
-          </label>
+      <!-- ============ VIEW: CREATOR WIZARD ============ -->
+      <section id="view-create" class="view hidden">
+        <div class="wizard-head">
+          <button id="btn-create-back" class="icon-btn" type="button" aria-label="Back">←</button>
+          <div class="step-dots" aria-label="Creation progress">
+            <span class="dot active" data-dot="1"></span>
+            <span class="dot" data-dot="2"></span>
+            <span class="dot" data-dot="3"></span>
+          </div>
+          <span id="wizard-step-label" class="muted-sm">Step 1/3</span>
         </div>
 
-        <div class="field">
-          <span>Card background</span>
-          <div class="swatch-row" id="bg-presets">
-            <button type="button" class="swatch active" data-bg="parchment" style="background:linear-gradient(145deg,#FFF9F0,#F2E6D8)" title="Warm Parchment"></button>
-            <button type="button" class="swatch" data-bg="rose" style="background:linear-gradient(145deg,#FFF0F0,#F4D2D6)" title="Soft Rose"></button>
-            <button type="button" class="swatch" data-bg="sunset" style="background:linear-gradient(145deg,#FBE3C8,#E8A89A)" title="Sunset"></button>
-            <button type="button" class="swatch" data-bg="sage" style="background:linear-gradient(145deg,#EEF5EC,#C9DDC6)" title="Sage"></button>
-            <button type="button" class="swatch" data-bg="night" style="background:linear-gradient(145deg,#252035,#3F3147)" title="Midnight"></button>
+        <!-- STEP 1: Design & Message -->
+        <div id="create-step-1" class="card-panel">
+          <h2>Write &amp; style your card</h2>
+          <label class="field">
+            <span>Recipient name</span>
+            <input id="in-to" type="text" maxlength="50" placeholder="e.g., Ananya" />
+          </label>
+          <label class="field">
+            <span>Greeting heading *</span>
+            <input id="in-heading" type="text" maxlength="80" placeholder="e.g., Happy Birthday!" />
+          </label>
+          <label class="field">
+            <span>Your message *</span>
+            <textarea id="in-message" rows="4" maxlength="2500" placeholder="Write something heartfelt..."></textarea>
+          </label>
+          <label class="field">
+            <span>From (optional)</span>
+            <input id="in-from" type="text" maxlength="50" placeholder="e.g., Rohan" />
+          </label>
+
+          <div class="field">
+            <span>Message font</span>
+            <div class="chip-row" id="font-picker">
+              <button type="button" class="chip active" data-font="serif">Serif</button>
+              <button type="button" class="chip" data-font="hand">Handwritten</button>
+              <button type="button" class="chip" data-font="sans">Clean Sans</button>
+            </div>
           </div>
-          <div class="bg-custom-row">
-            <label class="btn-outline-sm">
-              Custom color
-              <input id="in-bg-color" type="color" class="sr-only" value="#FFF9F0" />
+
+          <div class="field-split">
+            <label class="field">
+              <span>Text color</span>
+              <input id="in-text-color" type="color" value="#2A211C" />
             </label>
-            <label class="btn-outline-sm">
-              Upload background
-              <input id="in-bg-file" type="file" accept="image/*" class="sr-only" />
+            <label class="field">
+              <span>Reveal animation</span>
+              <select id="in-reveal">
+                <option value="envelope">3D Envelope &amp; Seal</option>
+                <option value="scratch">Gold Scratch-Off Foil</option>
+                <option value="ribbon">Ribbon Pull</option>
+              </select>
             </label>
-            <button id="btn-clear-bg-img" class="btn-ghost-sm hidden" type="button">Clear photo</button>
           </div>
+
+          <div class="field">
+            <span>Card background</span>
+            <div class="swatch-row" id="bg-presets">
+              <button type="button" class="swatch active" data-bg="parchment" style="background:linear-gradient(145deg,#FFF9F0,#F2E6D8)" title="Warm Parchment"></button>
+              <button type="button" class="swatch" data-bg="rose" style="background:linear-gradient(145deg,#FFF0F0,#F4D2D6)" title="Soft Rose"></button>
+              <button type="button" class="swatch" data-bg="sunset" style="background:linear-gradient(145deg,#FBE3C8,#E8A89A)" title="Sunset"></button>
+              <button type="button" class="swatch" data-bg="sage" style="background:linear-gradient(145deg,#EEF5EC,#C9DDC6)" title="Sage"></button>
+              <button type="button" class="swatch" data-bg="night" style="background:linear-gradient(145deg,#252035,#3F3147)" title="Midnight"></button>
+            </div>
+            <div class="bg-custom-row">
+              <label class="btn-outline-sm">
+                Custom color
+                <input id="in-bg-color" type="color" class="sr-only" value="#FFF9F0" />
+              </label>
+              <label class="btn-outline-sm">
+                Upload background
+                <input id="in-bg-file" type="file" accept="image/*" class="sr-only" />
+              </label>
+              <button id="btn-clear-bg-img" class="btn-ghost-sm hidden" type="button">Clear photo</button>
+            </div>
+          </div>
+
+          <button id="btn-step1-next" class="btn-primary full" type="button">Next: Add Media →</button>
         </div>
 
-        <button id="btn-step1-next" class="btn-primary full" type="button">Next: Add Media →</button>
-      </div>
+        <!-- STEP 2: Media Attachments -->
+        <div id="create-step-2" class="card-panel hidden">
+          <h2>Add photos, video &amp; audio</h2>
+          <p class="muted-sm">All uploads are optional. Keep clips short for instant mobile playback.</p>
 
-      <!-- STEP 2: Media Attachments -->
-      <div id="create-step-2" class="card-panel hidden">
-        <h2>Add photos, video &amp; audio</h2>
-        <p class="muted-sm">All uploads are optional. Keep clips short for instant mobile playback.</p>
-
-        <div class="media-block">
-          <div class="media-head">
-            <strong>Photos</strong>
-            <span class="muted-sm" id="photo-count">0 / 3</span>
-          </div>
-          <label class="upload-tile">
-            <span>+ Upload photos (auto-compressed, max 5 MB each)</span>
-            <input id="in-photos" type="file" accept="image/*" multiple class="sr-only" />
-          </label>
-          <div id="preview-photos" class="thumb-grid"></div>
-        </div>
-
-        <div class="media-block">
-          <div class="media-head">
-            <strong>Video clip</strong>
-            <span class="muted-sm">Max 25 MB</span>
-          </div>
-          <label class="upload-tile">
-            <span>+ Upload short video (.mp4 / .webm / .mov)</span>
-            <input id="in-video" type="file" accept="video/*" class="sr-only" />
-          </label>
-          <div id="preview-video"></div>
-        </div>
-
-        <div class="media-block">
-          <div class="media-head">
-            <strong>Audio / Voice note</strong>
-            <span class="muted-sm">Max 8 MB</span>
-          </div>
-          <div class="audio-actions">
-            <label class="upload-tile compact">
-              <span>+ Upload audio</span>
-              <input id="in-audio" type="file" accept="audio/*" class="sr-only" />
+          <div class="media-block">
+            <div class="media-head">
+              <strong>Photos</strong>
+              <span class="muted-sm" id="photo-count">0 / 3</span>
+            </div>
+            <label class="upload-tile">
+              <span>+ Upload photos (auto-compressed, max 5 MB each)</span>
+              <input id="in-photos" type="file" accept="image/*" multiple class="sr-only" />
             </label>
-            <button id="btn-record-audio" class="btn-secondary compact" type="button">🎙 Record voice</button>
+            <div id="preview-photos" class="thumb-grid"></div>
           </div>
-          <p id="record-status" class="muted-sm hidden"></p>
-          <div id="preview-audio"></div>
+
+          <div class="media-block">
+            <div class="media-head">
+              <strong>Video clip</strong>
+              <span class="muted-sm">Max 25 MB</span>
+            </div>
+            <label class="upload-tile">
+              <span>+ Upload short video (.mp4 / .webm / .mov)</span>
+              <input id="in-video" type="file" accept="video/*" class="sr-only" />
+            </label>
+            <div id="preview-video"></div>
+          </div>
+
+          <div class="media-block">
+            <div class="media-head">
+              <strong>Audio / Voice note</strong>
+              <span class="muted-sm">Max 8 MB</span>
+            </div>
+            <div class="audio-actions">
+              <label class="upload-tile compact">
+                <span>+ Upload audio</span>
+                <input id="in-audio" type="file" accept="audio/*" class="sr-only" />
+              </label>
+              <button id="btn-record-audio" class="btn-secondary compact" type="button">🎙 Record voice</button>
+            </div>
+            <p id="record-status" class="muted-sm hidden"></p>
+            <div id="preview-audio"></div>
+          </div>
+
+          <button id="btn-step2-next" class="btn-primary full" type="button">Next: Privacy &amp; Code →</button>
         </div>
 
-        <button id="btn-step2-next" class="btn-primary full" type="button">Next: Privacy &amp; Code →</button>
-      </div>
+        <!-- STEP 3: Privacy, Limits & Preview -->
+        <div id="create-step-3" class="card-panel hidden">
+          <h2>Privacy &amp; access rules</h2>
 
-      <!-- STEP 3: Privacy, Limits & Preview -->
-      <div id="create-step-3" class="card-panel hidden">
-        <h2>Privacy &amp; access rules</h2>
+          <div class="code-box">
+            <span class="muted-sm">12-Digit Access Code</span>
+            <div id="creator-code-display" class="code-mono">---- ---- ----</div>
+            <button id="btn-regen-code" class="btn-ghost-sm" type="button">↻ Generate new code</button>
+          </div>
 
-        <div class="code-box">
-          <span class="muted-sm">12-Digit Access Code</span>
-          <div id="creator-code-display" class="code-mono">---- ---- ----</div>
-          <button id="btn-regen-code" class="btn-ghost-sm" type="button">↻ Generate new code</button>
-        </div>
+          <div class="field-split">
+            <label class="field">
+              <span>Max times to open</span>
+              <input id="in-max-views" type="number" min="1" max="100" value="5" />
+            </label>
+            <label class="field">
+              <span>Expires after</span>
+              <select id="in-expiry-preset">
+                <option value="1">24 hours</option>
+                <option value="7">7 days</option>
+                <option value="30" selected>30 days</option>
+                <option value="90">90 days (max)</option>
+                <option value="custom">Custom date</option>
+              </select>
+            </label>
+          </div>
 
-        <div class="field-split">
-          <label class="field">
-            <span>Max times to open</span>
-            <input id="in-max-views" type="number" min="1" max="100" value="5" />
+          <label id="custom-expiry-wrap" class="field hidden">
+            <span>Expiry date (max 90 days ahead)</span>
+            <input id="in-expiry-date" type="date" />
           </label>
-          <label class="field">
-            <span>Expires after</span>
-            <select id="in-expiry-preset">
-              <option value="1">24 hours</option>
-              <option value="7">7 days</option>
-              <option value="30" selected>30 days</option>
-              <option value="90">90 days (max)</option>
-              <option value="custom">Custom date</option>
-            </select>
-          </label>
+
+          <div class="mini-preview-wrap">
+            <span class="muted-sm">Live card preview</span>
+            <div id="live-card-preview" class="greeting-surface mini"></div>
+          </div>
+
+          <div id="upload-progress-wrap" class="progress-wrap hidden">
+            <div id="upload-status-text" class="muted-sm">Preparing...</div>
+            <div class="progress-track"><div id="upload-progress-bar" class="progress-fill"></div></div>
+          </div>
+
+          <button id="btn-seal-send" class="btn-primary full" type="button">Seal &amp; Generate Private Link</button>
         </div>
+      </section>
 
-        <label id="custom-expiry-wrap" class="field hidden">
-          <span>Expiry date (max 90 days ahead)</span>
-          <input id="in-expiry-date" type="date" />
-        </label>
+      <!-- ============ VIEW: SHARE ============ -->
+      <section id="view-share" class="view hidden">
+        <div class="card-panel center">
+          <div class="wax-badge">✓</div>
+          <h2>Your card is sealed!</h2>
+          <p class="muted-sm">Share the direct link <strong>or</strong> the 12-digit code with your recipient.</p>
 
-        <div class="mini-preview-wrap">
-          <span class="muted-sm">Live card preview</span>
-          <div id="live-card-preview" class="greeting-surface mini"></div>
-        </div>
+          <div class="code-box">
+            <span class="muted-sm">12-Digit Code</span>
+            <div id="share-code" class="code-mono"></div>
+            <button id="btn-copy-code" class="btn-outline-sm" type="button">Copy code</button>
+          </div>
 
-        <div id="upload-progress-wrap" class="progress-wrap hidden">
-          <div id="upload-status-text" class="muted-sm">Preparing...</div>
-          <div class="progress-track"><div id="upload-progress-bar" class="progress-fill"></div></div>
-        </div>
-
-        <button id="btn-seal-send" class="btn-primary full" type="button">Seal &amp; Generate Private Link</button>
-      </div>
-    </section>
-
-    <!-- ============ VIEW: SHARE ============ -->
-    <section id="view-share" class="view hidden">
-      <div class="card-panel center">
-        <div class="wax-badge">✓</div>
-        <h2>Your card is sealed!</h2>
-        <p class="muted-sm">Share the direct link <strong>or</strong> the 12-digit code with your recipient.</p>
-
-        <div class="code-box">
-          <span class="muted-sm">12-Digit Code</span>
-          <div id="share-code" class="code-mono"></div>
-          <button id="btn-copy-code" class="btn-outline-sm" type="button">Copy code</button>
-        </div>
-
-        <div class="share-url-row">
-          <input id="share-url" type="text" readonly />
-          <button id="btn-copy-link" class="btn-primary" type="button">Copy</button>
-        </div>
-
-        <div class="share-actions">
-          <a id="btn-whatsapp-share" class="btn-whatsapp" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
-        </div>
-
-        <div id="qr-container" class="qr-box"></div>
-
-        <div class="manage-warning">
-          <strong>Save your secret delete link</strong>
-          <p class="muted-sm">Anyone with this link can permanently delete this card and wipe its message early. Do <em>not</em> share it with the recipient.</p>
           <div class="share-url-row">
-            <input id="share-manage-url" type="text" readonly />
-            <button id="btn-copy-manage" class="btn-secondary" type="button">Copy</button>
+            <input id="share-url" type="text" readonly />
+            <button id="btn-copy-link" class="btn-primary" type="button">Copy</button>
+          </div>
+
+          <div class="share-actions">
+            <a id="btn-whatsapp-share" class="btn-whatsapp" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+          </div>
+
+          <!-- White container preserved so mobile cameras can reliably scan the QR code -->
+          <div id="qr-container" class="qr-box"></div>
+
+          <div class="manage-warning">
+            <strong>Save your secret delete link</strong>
+            <p class="muted-sm">Anyone with this link can permanently delete this card and wipe its message early. Do <em>not</em> share it with the recipient.</p>
+            <div class="share-url-row">
+              <input id="share-manage-url" type="text" readonly />
+              <button id="btn-copy-manage" class="btn-secondary" type="button">Copy</button>
+            </div>
+          </div>
+
+          <button id="btn-create-another" class="btn-ghost-sm" type="button">Create another card</button>
+        </div>
+      </section>
+
+      <!-- ============ VIEW: UNLOCK ============ -->
+      <section id="view-unlock" class="view hidden">
+        <div class="card-panel center">
+          <div class="wax-badge">🔒</div>
+          <h2>Unlock your greeting</h2>
+          <p class="muted-sm">Enter the 12-digit private code you received.</p>
+
+          <input
+            id="in-unlock-code"
+            class="code-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="14"
+            placeholder="0000-0000-0000"
+          />
+
+          <p id="unlock-error" class="error-text hidden"></p>
+
+          <button id="btn-unlock-submit" class="btn-primary full" type="button">Open Card</button>
+          <p class="muted-sm">Each unlock uses 1 view from the sender's limit.</p>
+        </div>
+      </section>
+
+      <!-- ============ VIEW: REVEAL & OPENED CARD ============ -->
+      <section id="view-reveal" class="view hidden">
+        <!-- Interactive gesture/click stage -->
+        <div id="reveal-stage" class="reveal-stage">
+          <!-- Front-facing 3D click-to-open envelope (NO swipe process) -->
+          <div id="envelope-widget" class="envelope-stage hidden">
+            <div class="env-stage-wrap">
+              <div class="env-orbit-zone" id="rev-env-zone">
+                <div class="env-orbit-ring" aria-hidden="true"></div>
+                <div class="env-floor-glow" aria-hidden="true"></div>
+
+                <div class="env-3d-object" id="rev-env-obj" role="button" tabindex="0" aria-label="Tap to unseal your private greeting card">
+                  <div class="env-core" aria-hidden="true"></div>
+                  <div class="env-edge env-edge-left" aria-hidden="true"></div>
+                  <div class="env-edge env-edge-right" aria-hidden="true"></div>
+                  <div class="env-edge env-edge-top" aria-hidden="true"></div>
+                  <div class="env-edge env-edge-bottom" aria-hidden="true"></div>
+
+                  <div class="env-face-front">
+                    <div class="env-lining"></div>
+
+                    <!-- Card pops cleanly out of pocket & floats in front -->
+                    <div class="env-inner-card" id="rev-env-card" role="button" tabindex="-1" aria-label="Open full greeting card">
+                      <span class="env-mini-accent" aria-hidden="true"></span>
+                      <span class="env-mini-eyebrow" id="rev-env-eyebrow">Encrypted &middot; For You</span>
+                      <span class="env-mini-title" id="rev-env-title">Your Private Card</span>
+                      <span class="env-mini-sub" id="rev-env-sub">Tap below to reveal your message &amp; media.</span>
+                      <button type="button" class="env-mini-cta" id="rev-env-cta">Open Full Card &rarr;</button>
+                    </div>
+
+                    <div class="env-pocket" aria-hidden="true">
+                      <div class="env-fold-left"></div>
+                      <div class="env-fold-right"></div>
+                      <div class="env-fold-bottom"></div>
+                      <div class="env-pocket-sheen" id="rev-env-sheen"></div>
+                    </div>
+
+                    <div class="env-flap-hinge" aria-hidden="true">
+                      <div class="env-flap-outer"></div>
+                      <div class="env-flap-inner"></div>
+                    </div>
+
+                    <button type="button" class="env-wax-seal" id="rev-env-seal" aria-label="Tap seal to break and open">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="env-face-back" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <div class="env-actions-row">
+                <button type="button" class="env-chip-btn is-primary" id="rev-env-unseal-btn">Tap Seal to Unseal</button>
+                <button type="button" class="env-chip-btn is-hidden" id="rev-env-read-btn">Read Full Card</button>
+              </div>
+            </div>
+            <p class="muted-sm center-text">Tap the wax seal to open your private card</p>
+          </div>
+
+          <!-- Legacy Scratch-off reveal (kept for cards created with scratch style) -->
+          <div id="scratch-widget" class="scratch-stage hidden">
+            <div class="scratch-frame">
+              <div class="scratch-under">Tap to view your card!</div>
+              <canvas id="scratch-canvas"></canvas>
+            </div>
+            <p class="muted-sm">Rub across the gold foil to reveal</p>
+          </div>
+
+          <!-- Legacy Ribbon reveal (kept for cards created with ribbon style) -->
+          <div id="ribbon-widget" class="ribbon-stage hidden">
+            <div class="gift-box">
+              <div class="ribbon-v"></div>
+              <div class="ribbon-h"></div>
+              <div class="ribbon-bow">🎀</div>
+            </div>
+            <label class="ribbon-slider-wrap">
+              <span>Slide right to untie ribbon →</span>
+              <input id="in-ribbon-slider" type="range" min="0" max="100" value="0" />
+            </label>
           </div>
         </div>
 
-        <button id="btn-create-another" class="btn-ghost-sm" type="button">Create another card</button>
-      </div>
-    </section>
-
-    <!-- ============ VIEW: UNLOCK ============ -->
-    <section id="view-unlock" class="view hidden">
-      <div class="card-panel center">
-        <div class="wax-badge">🔒</div>
-        <h2>Unlock your greeting</h2>
-        <p class="muted-sm">Enter the 12-digit private code you received.</p>
-
-        <input
-          id="in-unlock-code"
-          class="code-input"
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          maxlength="14"
-          placeholder="0000-0000-0000"
-        />
-
-        <p id="unlock-error" class="error-text hidden"></p>
-
-        <button id="btn-unlock-submit" class="btn-primary full" type="button">Open Card</button>
-        <p class="muted-sm">Each unlock uses 1 view from the sender's limit.</p>
-      </div>
-    </section>
-
-    <!-- ============ VIEW: REVEAL & OPENED CARD ============ -->
-    <section id="view-reveal" class="view hidden">
-      <!-- Interactive gesture stage -->
-      <div id="reveal-stage" class="reveal-stage">
-        <div id="envelope-widget" class="envelope-stage hidden">
-          <div class="envelope-body" id="env-drag-area">
-            <div class="envelope-back"></div>
-            <div class="envelope-letter-peek"><span>For You</span></div>
-            <div class="envelope-front"></div>
-            <div class="envelope-flap"></div>
-            <button id="btn-wax-seal" class="wax-seal-btn" type="button" aria-label="Tap or swipe up to break seal">
-              ❤
-            </button>
+        <!-- Revealed greeting card with smooth 3D parallax sheen -->
+        <div id="revealed-wrap" class="hidden">
+          <div class="meta-pills">
+            <span id="meta-views" class="pill"></span>
+            <span id="meta-expiry" class="pill"></span>
           </div>
-          <p class="muted-sm">Tap the wax seal or swipe up to open</p>
-        </div>
 
-        <div id="scratch-widget" class="scratch-stage hidden">
-          <div class="scratch-frame">
-            <div class="scratch-under">Tap to view your card!</div>
-            <canvas id="scratch-canvas"></canvas>
+          <div class="final-card-stage">
+            <article id="final-card" class="greeting-surface"></article>
           </div>
-          <p class="muted-sm">Rub across the gold foil to reveal</p>
-        </div>
 
-        <div id="ribbon-widget" class="ribbon-stage hidden">
-          <div class="gift-box">
-            <div class="ribbon-v"></div>
-            <div class="ribbon-h"></div>
-            <div class="ribbon-bow">🎀</div>
+          <div class="reveal-tools">
+            <button id="btn-burst-hearts" class="btn-secondary" type="button">✨ Celebrate</button>
+            <button id="btn-report-card" class="btn-ghost-sm" type="button">Report card</button>
           </div>
-          <label class="ribbon-slider-wrap">
-            <span>Slide right to untie ribbon →</span>
-            <input id="in-ribbon-slider" type="range" min="0" max="100" value="0" />
-          </label>
+          <p class="muted-sm center-text">Tap anywhere on the card for sparkles (or gently shake your phone!)</p>
         </div>
-      </div>
+      </section>
 
-      <!-- Revealed greeting card -->
-      <div id="revealed-wrap" class="hidden">
-        <div class="meta-pills">
-          <span id="meta-views" class="pill"></span>
-          <span id="meta-expiry" class="pill"></span>
+      <!-- ============ VIEW: SENDER MANAGE / REVOKE ============ -->
+      <section id="view-manage" class="view hidden">
+        <div class="card-panel center">
+          <div class="wax-badge">🗑</div>
+          <h2>Manage your card</h2>
+          <p class="muted-sm">
+            Revoking this card immediately blocks future opens and permanently clears its encrypted message from Firestore.
+          </p>
+          <div class="code-box">
+            <span class="muted-sm">Card Code</span>
+            <div id="manage-code-display" class="code-mono"></div>
+          </div>
+          <p id="manage-status" class="muted-sm hidden"></p>
+          <button id="btn-confirm-revoke" class="btn-danger full" type="button">Revoke &amp; Erase Card Now</button>
         </div>
+      </section>
+    </main>
 
-        <article id="final-card" class="greeting-surface"></article>
+    <!-- Live Nebula Mood & Motion Controls -->
+    <nav class="controls-dock" aria-label="Cosmic background controls">
+      <button type="button" class="mood-btn is-active" data-mood="rose">
+        <span class="mood-swatch" style="background: linear-gradient(135deg, #e04098, #8b3dff);"></span>
+        Deep Rose
+      </button>
+      <button type="button" class="mood-btn" data-mood="violet">
+        <span class="mood-swatch" style="background: linear-gradient(135deg, #a855f7, #6366f1);"></span>
+        Cosmic Violet
+      </button>
+      <button type="button" class="mood-btn" data-mood="cyan">
+        <span class="mood-swatch" style="background: linear-gradient(135deg, #22d3ee, #34d399);"></span>
+        Aurora Cyan
+      </button>
+      <button type="button" class="motion-btn" id="motion-toggle-btn" aria-pressed="false">
+        Motion: On
+      </button>
+    </nav>
 
-        <div class="reveal-tools">
-          <button id="btn-burst-hearts" class="btn-secondary" type="button">✨ Celebrate</button>
-          <button id="btn-report-card" class="btn-ghost-sm" type="button">Report card</button>
-        </div>
-        <p class="muted-sm center-text">Tap anywhere on the card for sparkles (or gently shake your phone!)</p>
-      </div>
-    </section>
-
-    <!-- ============ VIEW: SENDER MANAGE / REVOKE ============ -->
-    <section id="view-manage" class="view hidden">
-      <div class="card-panel center">
-        <div class="wax-badge">🗑</div>
-        <h2>Manage your card</h2>
-        <p class="muted-sm">
-          Revoking this card immediately blocks future opens and permanently clears its encrypted message from Firestore.
-        </p>
-        <div class="code-box">
-          <span class="muted-sm">Card Code</span>
-          <div id="manage-code-display" class="code-mono"></div>
-        </div>
-        <p id="manage-status" class="muted-sm hidden"></p>
-        <button id="btn-confirm-revoke" class="btn-danger full" type="button">Revoke &amp; Erase Card Now</button>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <p>SealNote · Link-only &amp; private · Hosted on Firebase Spark &amp; Cloudinary Free</p>
-  </footer>
+    <footer class="footer">
+      <p>SealNote · Link-only &amp; private · Hosted on Firebase Spark &amp; Cloudinary Free</p>
+    </footer>
+  </div>
 
   <!-- Toast notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
